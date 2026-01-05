@@ -474,6 +474,17 @@ const StudentDashboard = () => {
             </span>
             <span className="mt-1 text-base font-semibold text-indigo-900 tracking-wide">Profile</span>
           </Button>
+
+          {/* Credits */}
+          <Button
+            className="flex flex-col items-center justify-center gap-2 h-28 w-full rounded-2xl bg-white border border-purple-100 shadow-md hover:shadow-lg transition-all px-2 sm:px-4 group"
+            onClick={() => navigate('/student/credits')}
+          >
+            <span className="flex items-center justify-center w-14 h-14 rounded-full bg-gradient-to-br from-purple-200 via-purple-100 to-white border-2 border-purple-300 shadow group-hover:scale-105 transition-transform">
+              <Sparkles className="w-8 h-8 text-purple-700" />
+            </span>
+            <span className="mt-1 text-base font-semibold text-purple-900 tracking-wide">Credits</span>
+          </Button>
         </div>
 
         
