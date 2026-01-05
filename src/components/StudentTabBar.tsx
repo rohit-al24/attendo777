@@ -30,7 +30,7 @@ const menuItems = [
   { path: "/student/votings", label: "Votings", icon: Vote },
   { path: "/student/feedback", label: "Feedback", icon: MessageSquare },
   { path: "/student/profile", label: "Profile", icon: User2 },
-  { path: "/student/credits", label: "Credits", icon: Sparkles },
+  { path: "/credits", label: "Credits", icon: Sparkles },
 ];
 
 const StudentTabBar: React.FC = () => {
