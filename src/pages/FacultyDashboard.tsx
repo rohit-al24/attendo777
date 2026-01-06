@@ -122,21 +122,12 @@ const FacultyDashboard = () => {
   }, [navigate]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-muted/30">
+    <div className="min-h-screen flex flex-col bg-gradient-to-br from-background to-muted/30">
       <MobileHeader title="Faculty Portal" />
-      
-
-      <main className="container mx-auto px-4 py-8 space-y-6">
-        <Tabs defaultValue="teaching" className="space-y-4">
-          <TabsList className="grid w-full max-w-md grid-cols-2">
-            <TabsTrigger value="teaching">Teaching Faculty</TabsTrigger>
-            <TabsTrigger value="advisor" disabled={!facultyData?.isClassAdvisor}>
-              Class Advisor
-            </TabsTrigger>
-          </TabsList>
-
+      <main className="container mx-auto px-4 py-8 space-y-6 flex-1 pb-48">
+        <Tabs defaultValue="teaching" className="space-y-4 h-full flex flex-col">
           {/* Teaching Faculty Tab */}
-          <TabsContent value="teaching" className="space-y-6">
+          <TabsContent value="teaching" className="space-y-6 mb-6">
             {/* Today's Schedule */}
             <Card className="shadow-medium">
               <div className="p-6 space-y-4">
@@ -214,7 +205,7 @@ const FacultyDashboard = () => {
           </TabsContent>
 
           {/* Class Advisor Tab */}
-          <TabsContent value="advisor" className="space-y-6">
+          <TabsContent value="advisor" className="space-y-6 mb-6">
             <Card className="shadow-medium">
               <div className="p-6 space-y-4">
                 <h2 className="text-2xl font-bold">Class Advisor Dashboard</h2>
@@ -269,6 +260,38 @@ const FacultyDashboard = () => {
               </div>
             </Card>
           </TabsContent>
+          {/* Bottom Navigation Bar */}
+          <div
+            className="fixed left-0 right-0 mx-auto w-full max-w-full sm:max-w-none bg-white/95 backdrop-blur-sm border-t z-50 flex justify-center shadow-xl"
+            style={{ bottom: '1rem', paddingBottom: 'env(safe-area-inset-bottom)', maxWidth: '100%' }}
+          >
+           
+            <TabsList className="w-full max-w-2xl grid grid-cols-3 rounded-t-lg overflow-hidden gap-10" style={{ height: '3.5rem', width: '100%', maxWidth: '700px' }}>
+              <TabsTrigger
+                value="teaching"
+                className="flex items-center justify-center px-2 sm:px-6 py-2 sm:py-3 text-base gap-2 sm:gap-3 w-full h-full min-h-0 data-[state=active]:text-primary data-[state=active]:bg-primary/5 data-[state=active]:font-semibold"
+              >
+                <Calendar className="w-5 h-5 sm:w-7 sm:h-7" />
+                <span className="truncate">Teaching</span>
+              </TabsTrigger>
+
+              <TabsTrigger
+                value="advisor"
+                disabled={!facultyData?.isClassAdvisor}
+                className="flex items-center justify-center px-2 sm:px-6 py-2 sm:py-3 text-base gap-2 sm:gap-3 w-full h-full min-h-0 data-[state=active]:text-primary data-[state=active]:bg-primary/5 data-[state=active]:font-semibold"
+              >
+                <ClipboardList className="w-5 h-5 sm:w-7 sm:h-7" />
+                <span className="truncate">Advisor</span>
+              </TabsTrigger>
+
+              <TabsTrigger
+                value="pbas"
+                className="flex items-center justify-center px-2 sm:px-6 py-2 sm:py-3 text-base gap-2 sm:gap-3 w-full h-full min-h-0 data-[state=active]:text-primary data-[state=active]:bg-primary/5 data-[state=active]:font-semibold"
+              >
+                <span className="truncate">PBAS</span>
+              </TabsTrigger>
+            </TabsList>
+          </div>
         </Tabs>
       </main>
     </div>

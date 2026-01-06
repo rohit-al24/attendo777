@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import MobileHeader from "@/components/MobileHeader";
 import StudentTabBar from "@/components/StudentTabBar";
+import { ArrowUp, ArrowDown } from "lucide-react";
 
 type Student = {
   class_id?: string;
@@ -35,6 +36,36 @@ const StudentProfile: React.FC = () => {
       setPreviewUrl(null);
     }
   }, []);
+
+  // Widget customization state
+  const ALL_WIDGETS: { id: string; label: string }[] = [
+    { id: 'birthdays', label: "Today's Birthdays" },
+    { id: 'news', label: 'Campus News' },
+    { id: 'clubs', label: 'Club Activities' },
+    { id: 'quote', label: 'Motivational Quote' },
+    { id: 'quicklinks', label: 'Quick Links' },
+    { id: 'voting', label: 'Club Voting' },
+  ];
+  const [widgetConfig, setWidgetConfig] = useState<{ id: string; enabled: boolean }[] | null>(null);
+
+  useEffect(() => {
+    if (!student) return;
+    try {
+      const fromProfile = (student as any).widget_config;
+      if (fromProfile) {
+        setWidgetConfig(typeof fromProfile === 'string' ? JSON.parse(fromProfile) : fromProfile);
+        return;
+      }
+      const key = `widgetConfig_${student.id}`;
+      const raw = localStorage.getItem(key);
+      if (raw) {
+        setWidgetConfig(JSON.parse(raw));
+        return;
+      }
+    } catch {}
+    // default: all unchecked for fresh loggers
+    setWidgetConfig(ALL_WIDGETS.map(w => ({ id: w.id, enabled: false })));
+  }, [student]);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -199,6 +230,63 @@ const StudentProfile: React.FC = () => {
         </a>
           ))}
           </div>
+          </div>
+          {/* Widget Customization */}
+          <div className="mt-6">
+            <h3 className="text-lg font-bold mb-3">Customize Dashboard Widgets</h3>
+            <div className="space-y-2">
+              {widgetConfig && widgetConfig.map((w, idx) => (
+                <div key={w.id} className="flex items-center justify-between bg-white border rounded-lg px-3 py-2 shadow-sm">
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 text-sm text-muted-foreground">{idx+1}</div>
+                    <div className="font-medium">{ALL_WIDGETS.find(a => a.id === w.id)?.label || w.id}</div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button className="p-1 rounded hover:bg-slate-100" title="Move up" onClick={() => {
+                      if (idx === 0) return;
+                      const copy = [...widgetConfig];
+                      [copy[idx-1], copy[idx]] = [copy[idx], copy[idx-1]];
+                      setWidgetConfig(copy);
+                    }}><ArrowUp className="w-4 h-4" /></button>
+                    <button className="p-1 rounded hover:bg-slate-100" title="Move down" onClick={() => {
+                      if (idx === widgetConfig.length-1) return;
+                      const copy = [...widgetConfig];
+                      [copy[idx+1], copy[idx]] = [copy[idx], copy[idx+1]];
+                      setWidgetConfig(copy);
+                    }}><ArrowDown className="w-4 h-4" /></button>
+                    <label className="inline-flex items-center gap-2">
+                      <input type="checkbox" checked={w.enabled} onChange={() => {
+                        const copy = widgetConfig.map(x => x.id === w.id ? { ...x, enabled: !x.enabled } : x);
+                        setWidgetConfig(copy);
+                      }} />
+                      <span className="text-xs">Enabled</span>
+                    </label>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="flex gap-2 justify-end mt-3">
+              <Button size="sm" onClick={async () => {
+                if (!student || !widgetConfig) return;
+                const key = `widgetConfig_${student.id}`;
+                try {
+                  localStorage.setItem(key, JSON.stringify(widgetConfig));
+                } catch {}
+                // update sessionStorage
+                try {
+                  const updated = { ...student, widget_config: widgetConfig };
+                  sessionStorage.setItem('student', JSON.stringify(updated));
+                  setStudent(updated);
+                } catch {}
+                // persist to Supabase if possible
+                try {
+                  if (student.id) {
+                    await (supabase as any).from('students').update({ widget_config: widgetConfig }).eq('id', student.id);
+                  }
+                } catch (e) {}
+                alert('Widget preferences saved');
+              }}>Save</Button>
+            </div>
           </div>
         </div>
         ) : (

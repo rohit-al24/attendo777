@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Menu } from "lucide-react";
 
 type Props = {
   title?: string;
@@ -69,6 +69,14 @@ const MobileHeader: React.FC<Props> = ({ title, showBack = true, onBack, iconTex
       <header className="border-b bg-card shadow-soft" style={style}>
       <div className="container mx-auto px-4 py-3 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
+          {/* Menu button top-left for student navigation */}
+          <button
+            onClick={() => window.dispatchEvent(new Event('open-student-menu'))}
+            aria-label="Open menu"
+            className="w-8 h-8 rounded-lg border bg-background hover:bg-muted flex items-center justify-center text-foreground mr-2"
+          >
+            <Menu className="w-4 h-4" />
+          </button>
           {showBack && (
             <button
               onClick={handleBack}
