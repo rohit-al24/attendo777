@@ -133,7 +133,7 @@ const StudentResults = () => {
                 barBg = 'from-orange-400 via-amber-400 to-yellow-300';
               }
             }
-            return (gt
+            return (
               <div
                 key={item.label}
                 className={`w-full rounded-2xl shadow-lg px-8 py-5 flex flex-col bg-gradient-to-r ${cardBg} border hover:shadow-xl transition-all duration-200`}
