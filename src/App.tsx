@@ -33,6 +33,9 @@ import AdvisorAttendanceEdit from "./pages/faculty/AdvisorAttendanceEdit";
 import PublishResults from "./pages/faculty/PublishResults";
 import ClassVotings from "./pages/faculty/ClassVotings";
 import NotFound from "./pages/NotFound";
+import AdminElectivePoll from "./pages/AdminElectivePoll";
+import AdminViewElectives from "./pages/AdminViewElectives";
+import AdminElectivesManagement from "./pages/AdminElectivesManagement";
 
 
 // Wrapper to extract classId from query params and pass to AdvisorAttendanceReport
@@ -78,6 +81,9 @@ const App = () => (
           <Route path="/faculty/AdvisorAttendanceEdit" element={<AdvisorAttendanceEdit />} />
           <Route path="/faculty/publish-results" element={<PublishResults />} />
           <Route path="/faculty/votings" element={<ClassVotings />} />
+          <Route path="/admin/electives" element={<AdminElectivePoll />} />
+          <Route path="/admin/view-electives" element={<AdminViewElectives />} />
+          <Route path="/admin/electives-management" element={<AdminElectivesManagement />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

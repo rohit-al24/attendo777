@@ -58,6 +58,20 @@ const AdminDashboard = () => {
       available: true
     },
     {
+      title: "Float Electives",
+      description: "Create and float elective polls for students",
+      icon: Megaphone,
+      path: "/admin/electives",
+      available: true
+    },
+    {
+      title: "View Electives",
+      description: "View and change student elective choices",
+      icon: ClipboardList,
+      path: "/admin/view-electives",
+      available: true
+    },
+    {
       title: "Faculty Management",
       description: "Create accounts, assign roles, and manage faculty",
       icon: Users,
