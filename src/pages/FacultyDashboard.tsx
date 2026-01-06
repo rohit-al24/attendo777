@@ -122,15 +122,21 @@ const FacultyDashboard = () => {
   }, [navigate]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-muted/30">
+    <div className="min-h-screen flex flex-col bg-gradient-to-br from-background to-muted/30">
       <MobileHeader title="Faculty Portal" />
       
 
       <main className="container mx-auto px-4 py-8 space-y-6">
-        <Tabs defaultValue="teaching" className="space-y-4 pb-24">
+        <Tabs defaultValue="teaching" className="space-y-4">
+          <TabsList className="grid w-full max-w-md grid-cols-2">
+            <TabsTrigger value="teaching">Teaching Faculty</TabsTrigger>
+            <TabsTrigger value="advisor" disabled={!facultyData?.isClassAdvisor}>
+              Class Advisor
+            </TabsTrigger>
+          </TabsList>
 
           {/* Teaching Faculty Tab */}
-          <TabsContent value="teaching" className="space-y-6">
+          <TabsContent value="teaching" className="space-y-6 mb-6">
             {/* Today's Schedule */}
             <Card className="shadow-medium">
               <div className="p-6 space-y-4">
@@ -208,7 +214,7 @@ const FacultyDashboard = () => {
           </TabsContent>
 
           {/* Class Advisor Tab */}
-          <TabsContent value="advisor" className="space-y-6">
+          <TabsContent value="advisor" className="space-y-6 mb-6">
             <Card className="shadow-medium">
               <div className="p-6 space-y-4">
                 <h2 className="text-2xl font-bold">Class Advisor Dashboard</h2>
@@ -263,59 +269,6 @@ const FacultyDashboard = () => {
               </div>
             </Card>
           </TabsContent>
-
-          {/* PBAS Tab */}
-          <TabsContent value="pbas" className="space-y-6">
-            <Card className="shadow-medium">
-              <div className="p-6 space-y-4 flex flex-col items-center justify-center min-h-[200px]">
-                <h2 className="text-2xl font-bold flex items-center gap-2">
-                  <BookOpen className="w-7 h-7 text-primary" /> PBAS
-                </h2>
-                <p className="text-muted-foreground text-center">This is the PBAS page. (Customize as needed.)</p>
-              </div>
-            </Card>
-          </TabsContent>
-
-          {/* Bottom navigation bar inside Tabs - mobile enhanced */}
-          <div className="fixed bottom-0 left-0 w-full bg-background border-t z-50 shadow-lg">
-            <div className="max-w-md mx-auto">
-              <TabsList
-                className="flex w-full justify-between items-center px-2 py-2 gap-2 md:gap-4 bg-background"
-                style={{
-                  minHeight: '70px',
-                  fontSize: '1.1rem',
-                  borderRadius: '1.5rem 1.5rem 0 0',
-                  boxShadow: '0 -2px 16px 0 rgba(0,0,0,0.08)',
-                }}
-              >
-                <TabsTrigger
-                  value="teaching"
-                  className="flex-1 flex flex-col items-center justify-center py-2 rounded-lg transition-all data-[state=active]:bg-primary data-[state=active]:text-white"
-                  style={{ minWidth: 0 }}
-                >
-                  <Calendar className="w-6 h-6 mb-1" />
-                  <span className="text-xs">Teaching</span>
-                </TabsTrigger>
-                <TabsTrigger
-                  value="advisor"
-                  disabled={!facultyData?.isClassAdvisor}
-                  className="flex-1 flex flex-col items-center justify-center py-2 rounded-lg transition-all data-[state=active]:bg-primary data-[state=active]:text-white"
-                  style={{ minWidth: 0 }}
-                >
-                  <ClipboardList className="w-6 h-6 mb-1" />
-                  <span className="text-xs">Advisor</span>
-                </TabsTrigger>
-                <TabsTrigger
-                  value="pbas"
-                  className="flex-1 flex flex-col items-center justify-center py-2 rounded-lg transition-all data-[state=active]:bg-primary data-[state=active]:text-white"
-                  style={{ minWidth: 0 }}
-                >
-                  <BookOpen className="w-6 h-6 mb-1" />
-                  <span className="text-xs">PBAS</span>
-                </TabsTrigger>
-              </TabsList>
-            </div>
-          </div>
         </Tabs>
       </main>
     </div>

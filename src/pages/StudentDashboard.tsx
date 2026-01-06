@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import StudentWidgets from "@/components/StudentWidgets";
 // F1 car style name animation with lightning effect
 const F1NameLightning = ({ name }: { name?: string }) => {
   const [animating, setAnimating] = useState(true);
@@ -325,6 +326,11 @@ const StudentDashboard = () => {
     fetchStudent();
   }, [location.state]);
   const [classInfo, setClassInfo] = useState<any>(null);
+  const [widgetConfig, setWidgetConfig] = useState<any>(null);
+  const [attendancePercentage, setAttendancePercentage] = useState<number | null>(null);
+  const [timetableOpen, setTimetableOpen] = useState(false);
+  const [timetable, setTimetable] = useState<any[]>([]);
+  const [loadingTimetable, setLoadingTimetable] = useState(false);
 
   // No auth gating for students; rely on in-app login and sessionStorage
 
@@ -332,6 +338,19 @@ const StudentDashboard = () => {
     if (!student) {
       navigate('/student-login');
       return;
+    }
+    // Load widget configuration from student profile or localStorage
+    try {
+      const fromStudent = (student as any)?.widget_config;
+      if (fromStudent) {
+        setWidgetConfig(typeof fromStudent === 'string' ? JSON.parse(fromStudent) : fromStudent);
+      } else if (student?.id) {
+        const key = `widgetConfig_${student.id}`;
+        const raw = localStorage.getItem(key);
+        if (raw) setWidgetConfig(JSON.parse(raw));
+      }
+    } catch {
+      setWidgetConfig(null);
     }
     const fetchClass = async () => {
       const { data } = await supabase
@@ -342,6 +361,29 @@ const StudentDashboard = () => {
       setClassInfo(data);
     };
     fetchClass();
+
+    // Fetch overall attendance percentage for dashboard
+    const fetchAttendancePct = async () => {
+      try {
+        const { data } = await supabase
+          .from('attendance_records')
+          .select('status')
+          .eq('student_id', student.id);
+        if (!data) {
+          setAttendancePercentage(null);
+          return;
+        }
+        const total = data.length;
+        const present = data.filter((r: any) => r.status === 'present').length;
+        const onduty = data.filter((r: any) => r.status === 'onduty').length;
+        const effectivePresent = present + onduty;
+        const pct = total ? Math.round((effectivePresent / total) * 1000) / 10 : 0;
+        setAttendancePercentage(pct);
+      } catch (e) {
+        setAttendancePercentage(null);
+      }
+    };
+    fetchAttendancePct();
   }, [student, navigate]);
 
   useEffect(() => {
@@ -411,76 +453,52 @@ const StudentDashboard = () => {
         </button>
       </div>
 
-      {/* Main Actions Grid (unchanged navigation) */}
-      <main className="container mx-auto px-4 py-4 space-y-4 pb-20 max-w-xl">
-        <div className="grid grid-cols-2 gap-4 mt-4">
-          {/* Attendance */}
-          <Button
-            className="flex flex-col items-center justify-center gap-2 h-28 w-full rounded-2xl bg-white border border-blue-100 shadow-md hover:shadow-lg transition-all px-2 sm:px-4 group"
-            onClick={() => navigate('/student/attendance', { state: { student } })}
-          >
-            <span className="flex items-center justify-center w-14 h-14 rounded-full bg-gradient-to-br from-blue-200 via-blue-100 to-white border-2 border-blue-300 shadow group-hover:scale-105 transition-transform">
-              <IdCard className="w-8 h-8 text-blue-700" />
-            </span>
-            <span className="mt-1 text-base font-semibold text-blue-900 tracking-wide">Attendance</span>
-          </Button>
-          {/* Announcements */}
-          <Button
-            className="flex flex-col items-center justify-center gap-2 h-28 w-full rounded-2xl bg-white border border-cyan-100 shadow-md hover:shadow-lg transition-all px-2 sm:px-4 group"
-            onClick={() => navigate('/student/announcements')}
-          >
-            <span className="flex items-center justify-center w-14 h-14 rounded-full bg-gradient-to-br from-cyan-200 via-cyan-100 to-white border-2 border-cyan-300 shadow group-hover:scale-105 transition-transform">
-              <Megaphone className="w-8 h-8 text-cyan-700" />
-            </span>
-            <span className="mt-1 text-base font-semibold text-cyan-900 tracking-wide">Announcements</span>
-          </Button>
-          {/* Feedback */}
-          <Button
-            className="flex flex-col items-center justify-center gap-2 h-28 w-full rounded-2xl bg-white border border-pink-100 shadow-md hover:shadow-lg transition-all px-2 sm:px-4 group"
-            onClick={() => navigate('/student/feedback')}
-          >
-            <span className="flex items-center justify-center w-14 h-14 rounded-full bg-gradient-to-br from-pink-200 via-pink-100 to-white border-2 border-pink-300 shadow group-hover:scale-105 transition-transform">
-              <MessageSquare className="w-8 h-8 text-pink-700" />
-            </span>
-            <span className="mt-1 text-base font-semibold text-pink-900 tracking-wide">Feedback</span>
-          </Button>
-          {/* Voting */}
-          <Button
-            className="flex flex-col items-center justify-center gap-2 h-28 w-full rounded-2xl bg-white border border-yellow-100 shadow-md hover:shadow-lg transition-all px-2 sm:px-4 group"
-            onClick={() => navigate('/student/votings')}
-          >
-            <span className="flex items-center justify-center w-14 h-14 rounded-full bg-gradient-to-br from-yellow-200 via-yellow-100 to-white border-2 border-yellow-300 shadow group-hover:scale-105 transition-transform">
-              <Vote className="w-8 h-8 text-yellow-700" />
-            </span>
-            <span className="mt-1 text-base font-semibold text-yellow-900 tracking-wide">Voting</span>
-          </Button>
-          {/* Results */}
-          <Button
-            className="flex flex-col items-center justify-center gap-2 h-28 w-full rounded-2xl bg-white border border-green-100 shadow-md hover:shadow-lg transition-all px-2 sm:px-4 group"
-            onClick={() => navigate('/student/results', { state: { student } })}
-          >
-            <span className="flex items-center justify-center w-14 h-14 rounded-full bg-gradient-to-br from-green-200 via-green-100 to-white border-2 border-green-300 shadow group-hover:scale-105 transition-transform">
-              <FileBarChart className="w-8 h-8 text-green-700" />
-            </span>
-            <span className="mt-1 text-base font-semibold text-green-900 tracking-wide">Results</span>
-          </Button>
-          {/* Profile */}
-          <Button
-            className="flex flex-col items-center justify-center gap-2 h-28 w-full rounded-2xl bg-white border border-indigo-100 shadow-md hover:shadow-lg transition-all px-2 sm:px-4 group"
-            onClick={() => navigate('/student/profile')}
-          >
-            <span className="flex items-center justify-center w-14 h-14 rounded-full bg-gradient-to-br from-indigo-200 via-indigo-100 to-white border-2 border-indigo-300 shadow group-hover:scale-105 transition-transform">
-              <User className="w-8 h-8 text-indigo-700" />
-            </span>
-            <span className="mt-1 text-base font-semibold text-indigo-900 tracking-wide">Profile</span>
-          </Button>
+        {/* Day + Attendance header */}
+        <div className="container mx-auto px-4 pt-4 max-w-xl">
+          <div className="rounded-xl bg-white/60 backdrop-blur-md p-4 flex items-center justify-between shadow-md">
+            <div>
+              <div className="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-800">{new Date().toLocaleDateString(undefined, { weekday: 'long' })}</div>
+              <div className="text-sm text-slate-600 mt-1">{new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}</div>
+            </div>
+            <div className="text-right">
+              <div className="text-sm text-slate-500">Attendance</div>
+              <div className="text-3xl font-bold text-emerald-600">{attendancePercentage !== null ? `${attendancePercentage}%` : '—'}</div>
+              <div className="mt-2">
+                <Button size="sm" variant="outline" onClick={async () => {
+                  const day = new Date().toLocaleDateString(undefined, { weekday: 'long' });
+                  setTimetableOpen(true);
+                  setLoadingTimetable(true);
+                  try {
+                    // fetch timetable for the class
+                    const { data: ttData } = await supabase.from('timetable').select('*').eq('class_id', student.class_id).order('period_number', { ascending: true });
+                    const todays = (ttData || []).filter((r: any) => r.day_of_week === day);
+                    // resolve faculty names
+                    const facultyIds = Array.from(new Set(todays.map((t: any) => t.faculty_id).filter(Boolean)));
+                    let facultyMap: Record<string, string> = {};
+                    if (facultyIds.length > 0) {
+                      const { data: fac } = await supabase.from('faculty').select('id, full_name').in('id', facultyIds);
+                      if (fac) fac.forEach((f: any) => { facultyMap[f.id] = f.full_name; });
+                    }
+                    const mapped = todays.map((t: any) => ({ ...t, faculty_name: facultyMap[t.faculty_id] || '' }));
+                    setTimetable(mapped);
+                  } catch (e) {
+                    setTimetable([]);
+                  }
+                  setLoadingTimetable(false);
+                }}>View Timetable</Button>
+              </div>
+            </div>
+          </div>
         </div>
 
-        
+        {/* Student Widgets */}
+        <div className="container mx-auto px-4 pt-4 max-w-xl">
+          <StudentWidgets config={widgetConfig} />
+        </div>
 
-        {/* Announcement Card (if any) */}
+        {/* Announcement Card (if any) - moved up below header */}
         {announcement && (
-          <div className="w-full mt-4">
+          <div className="container mx-auto px-4 max-w-xl mt-4">
             <div className="rounded-xl bg-gradient-to-tr from-white via-blue-50 to-cyan-50 border border-blue-200 shadow p-4">
               <div className="flex items-center gap-2 mb-1">
                 <Megaphone className="w-5 h-5 text-blue-700" />
@@ -497,12 +515,87 @@ const StudentDashboard = () => {
             </div>
           </div>
         )}
+
+      {/* Main Actions Grid (updated compact responsive styles) */}
+      <main className="container mx-auto px-3 py-4 space-y-4 pb-28 max-w-xl">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-3">
+          {/* Attendance */}
+          <Button
+            className="flex flex-col items-center justify-center gap-1 h-24 w-full rounded-xl bg-white border border-blue-100 shadow-sm hover:shadow-md transition-transform transform-gpu hover:-translate-y-0.5 px-2 py-2 group"
+            onClick={() => navigate('/student/attendance', { state: { student } })}
+          >
+            <span className="flex items-center justify-center w-12 h-12 rounded-full bg-gradient-to-br from-blue-50 to-white border border-blue-200 shadow-sm">
+              <IdCard className="w-6 h-6 text-blue-700" />
+            </span>
+            <span className="mt-1 text-sm font-medium text-blue-900">Attendance</span>
+          </Button>
+          {/* Announcements */}
+          <Button
+            className="flex flex-col items-center justify-center gap-1 h-24 w-full rounded-xl bg-white border border-cyan-100 shadow-sm hover:shadow-md transition-transform transform-gpu hover:-translate-y-0.5 px-2 py-2 group"
+            onClick={() => navigate('/student/announcements')}
+          >
+            <span className="flex items-center justify-center w-12 h-12 rounded-full bg-gradient-to-br from-cyan-50 to-white border border-cyan-200 shadow-sm">
+              <Megaphone className="w-6 h-6 text-cyan-700" />
+            </span>
+            <span className="mt-1 text-sm font-medium text-cyan-900">Announcements</span>
+          </Button>
+          {/* Feedback */}
+          <Button
+            className="flex flex-col items-center justify-center gap-1 h-24 w-full rounded-xl bg-white border border-pink-100 shadow-sm hover:shadow-md transition-transform transform-gpu hover:-translate-y-0.5 px-2 py-2 group"
+            onClick={() => navigate('/student/feedback')}
+          >
+            <span className="flex items-center justify-center w-12 h-12 rounded-full bg-gradient-to-br from-pink-50 to-white border border-pink-200 shadow-sm">
+              <MessageSquare className="w-6 h-6 text-pink-700" />
+            </span>
+            <span className="mt-1 text-sm font-medium text-pink-900">Feedback</span>
+          </Button>
+          {/* Voting */}
+          <Button
+            className="flex flex-col items-center justify-center gap-1 h-24 w-full rounded-xl bg-white border border-yellow-100 shadow-sm hover:shadow-md transition-transform transform-gpu hover:-translate-y-0.5 px-2 py-2 group"
+            onClick={() => navigate('/student/votings')}
+          >
+            <span className="flex items-center justify-center w-12 h-12 rounded-full bg-gradient-to-br from-yellow-50 to-white border border-yellow-200 shadow-sm">
+              <Vote className="w-6 h-6 text-yellow-700" />
+            </span>
+            <span className="mt-1 text-sm font-medium text-yellow-900">Voting</span>
+          </Button>
+          {/* Results */}
+          <Button
+            className="flex flex-col items-center justify-center gap-1 h-24 w-full rounded-xl bg-white border border-green-100 shadow-sm hover:shadow-md transition-transform transform-gpu hover:-translate-y-0.5 px-2 py-2 group"
+            onClick={() => navigate('/student/results', { state: { student } })}
+          >
+            <span className="flex items-center justify-center w-12 h-12 rounded-full bg-gradient-to-br from-green-50 to-white border border-green-200 shadow-sm">
+              <FileBarChart className="w-6 h-6 text-green-700" />
+            </span>
+            <span className="mt-1 text-sm font-medium text-green-900">Results</span>
+          </Button>
+          {/* Profile */}
+          <Button
+            className="flex flex-col items-center justify-center gap-1 h-24 w-full rounded-xl bg-white border border-indigo-100 shadow-sm hover:shadow-md transition-transform transform-gpu hover:-translate-y-0.5 px-2 py-2 group"
+            onClick={() => navigate('/student/profile')}
+          >
+            <span className="flex items-center justify-center w-12 h-12 rounded-full bg-gradient-to-br from-indigo-50 to-white border border-indigo-200 shadow-sm">
+              <User className="w-6 h-6 text-indigo-700" />
+            </span>
+            <span className="mt-1 text-sm font-medium text-indigo-900">Profile</span>
+          </Button>
+
+          {/* Credits */}
+          <Button
+            className="flex flex-col items-center justify-center gap-1 h-24 w-full rounded-xl bg-white border border-purple-100 shadow-sm hover:shadow-md transition-transform transform-gpu hover:-translate-y-0.5 px-2 py-2 group"
+            onClick={() => navigate('/credits')}
+          >
+            <span className="flex items-center justify-center w-12 h-12 rounded-full bg-gradient-to-br from-purple-50 to-white border border-purple-200 shadow-sm">
+              <Sparkles className="w-6 h-6 text-purple-700" />
+            </span>
+            <span className="mt-1 text-sm font-medium text-purple-900">Credits</span>
+          </Button>
+        </div>
       </main>
       <div className="fixed bottom-0 left-0 w-full z-50">
         <StudentTabBar />
       </div>
-      {/* Kabali Voice Assistant Bar */}
-      <KabaliBar />
+      
     </div>
   );
 };

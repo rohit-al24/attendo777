@@ -33,7 +33,8 @@ import AdvisorAttendanceEdit from "./pages/faculty/AdvisorAttendanceEdit";
 import PublishResults from "./pages/faculty/PublishResults";
 import ClassVotings from "./pages/faculty/ClassVotings";
 import NotFound from "./pages/NotFound";
-
+import Credits from "./pages/Credits";
+import StudentRequests from "./pages/StudentRequests";
 
 // Wrapper to extract classId from query params and pass to AdvisorAttendanceReport
 function AdvisorAttendanceReportWrapper() {
@@ -78,6 +79,8 @@ const App = () => (
           <Route path="/faculty/AdvisorAttendanceEdit" element={<AdvisorAttendanceEdit />} />
           <Route path="/faculty/publish-results" element={<PublishResults />} />
           <Route path="/faculty/votings" element={<ClassVotings />} />
+          <Route path="/credits" element={<Credits />} />
+          <Route path="/credits/requests" element={<StudentRequests />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
