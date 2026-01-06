@@ -462,39 +462,54 @@ const StudentDashboard = () => {
             </div>
             <div className="text-right">
               <div className="text-sm text-slate-500">Attendance</div>
-              <div className="text-3xl font-bold text-emerald-600">{attendancePercentage !== null ? `${attendancePercentage}%` : '—'}</div>
-              <div className="mt-2">
-                <Button size="sm" variant="outline" onClick={async () => {
-                  const day = new Date().toLocaleDateString(undefined, { weekday: 'long' });
-                  setTimetableOpen(true);
-                  setLoadingTimetable(true);
-                  try {
-                    // fetch timetable for the class
-                    const { data: ttData } = await supabase.from('timetable').select('*').eq('class_id', student.class_id).order('period_number', { ascending: true });
-                    const todays = (ttData || []).filter((r: any) => r.day_of_week === day);
-                    // resolve faculty names
-                    const facultyIds = Array.from(new Set(todays.map((t: any) => t.faculty_id).filter(Boolean)));
-                    let facultyMap: Record<string, string> = {};
-                    if (facultyIds.length > 0) {
-                      const { data: fac } = await supabase.from('faculty').select('id, full_name').in('id', facultyIds);
-                      if (fac) fac.forEach((f: any) => { facultyMap[f.id] = f.full_name; });
-                    }
-                    const mapped = todays.map((t: any) => ({ ...t, faculty_name: facultyMap[t.faculty_id] || '' }));
-                    setTimetable(mapped);
-                  } catch (e) {
-                    setTimetable([]);
-                  }
-                  setLoadingTimetable(false);
-                }}>View Timetable</Button>
+              <div className="flex flex-col items-center justify-center">
+                {/* Circular attendance indicator */}
+                <div className="relative w-16 h-16 flex items-center justify-center">
+                  <svg className="absolute top-0 left-0" width="64" height="64" viewBox="0 0 64 64">
+                    <circle cx="32" cy="32" r="28" fill="none" stroke="#e5e7eb" strokeWidth="6" />
+                    <circle
+                      cx="32"
+                      cy="32"
+                      r="28"
+                      fill="none"
+                      stroke={attendancePercentage !== null && attendancePercentage >= 75 ? '#22c55e' : '#ef4444'}
+                      strokeWidth="6"
+                      strokeDasharray={2 * Math.PI * 28}
+                      strokeDashoffset={attendancePercentage !== null ? (2 * Math.PI * 28 * (1 - attendancePercentage / 100)) : 2 * Math.PI * 28}
+                      strokeLinecap="round"
+                      style={{ transition: 'stroke-dashoffset 0.6s, stroke 0.3s' }}
+                    />
+                  </svg>
+                  <span className={`absolute w-full text-center text-xl font-bold ${attendancePercentage !== null && attendancePercentage >= 75 ? 'text-emerald-600' : 'text-red-500'}`}>{attendancePercentage !== null ? `${attendancePercentage}%` : '—'}</span>
+                </div>
               </div>
+              <div className="mt-2">
+                {/* View Timetable button removed as requested */}
+              </div>
+            </div>
+          </div>
+          {/* Daily Timetable Box */}
+          <div className="mt-4 rounded-xl bg-white border border-blue-100 shadow p-4">
+            <div className="font-semibold text-lg text-blue-800 mb-2">Today's Class Timetable</div>
+            <div className="space-y-2">
+              {/* Render 1st to 7th hour timetable for today */}
+              {(Array.isArray(timetable) ? timetable : []).filter((t: any) => t.period_number >= 1 && t.period_number <= 7).length > 0 ? (
+                (timetable as any[]).filter((t: any) => t.period_number >= 1 && t.period_number <= 7).map((t: any, idx: number) => (
+                  <div key={idx} className="flex items-center justify-between px-2 py-1 rounded bg-blue-50">
+                    <span className="font-medium text-slate-700">{t.period_number} Hour</span>
+                    <span className="text-blue-900 font-semibold">{t.subject_name || t.subject || '—'}</span>
+                    <span className="text-xs text-slate-500">{t.start_time ? `${t.start_time} - ${t.end_time}` : ''}</span>
+                  </div>
+                ))
+              ) : (
+                <div className="text-slate-500 text-sm">No classes scheduled for today.</div>
+              )}
             </div>
           </div>
         </div>
 
         {/* Student Widgets */}
-        <div className="container mx-auto px-4 pt-4 max-w-xl">
-          <StudentWidgets config={widgetConfig} />
-        </div>
+        {/* App Creators section removed as requested */}
 
         {/* Announcement Card (if any) - moved up below header */}
         {announcement && (
@@ -518,79 +533,7 @@ const StudentDashboard = () => {
 
       {/* Main Actions Grid (updated compact responsive styles) */}
       <main className="container mx-auto px-3 py-4 space-y-4 pb-28 max-w-xl">
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-3">
-          {/* Attendance */}
-          <Button
-            className="flex flex-col items-center justify-center gap-1 h-24 w-full rounded-xl bg-white border border-blue-100 shadow-sm hover:shadow-md transition-transform transform-gpu hover:-translate-y-0.5 px-2 py-2 group"
-            onClick={() => navigate('/student/attendance', { state: { student } })}
-          >
-            <span className="flex items-center justify-center w-12 h-12 rounded-full bg-gradient-to-br from-blue-50 to-white border border-blue-200 shadow-sm">
-              <IdCard className="w-6 h-6 text-blue-700" />
-            </span>
-            <span className="mt-1 text-sm font-medium text-blue-900">Attendance</span>
-          </Button>
-          {/* Announcements */}
-          <Button
-            className="flex flex-col items-center justify-center gap-1 h-24 w-full rounded-xl bg-white border border-cyan-100 shadow-sm hover:shadow-md transition-transform transform-gpu hover:-translate-y-0.5 px-2 py-2 group"
-            onClick={() => navigate('/student/announcements')}
-          >
-            <span className="flex items-center justify-center w-12 h-12 rounded-full bg-gradient-to-br from-cyan-50 to-white border border-cyan-200 shadow-sm">
-              <Megaphone className="w-6 h-6 text-cyan-700" />
-            </span>
-            <span className="mt-1 text-sm font-medium text-cyan-900">Announcements</span>
-          </Button>
-          {/* Feedback */}
-          <Button
-            className="flex flex-col items-center justify-center gap-1 h-24 w-full rounded-xl bg-white border border-pink-100 shadow-sm hover:shadow-md transition-transform transform-gpu hover:-translate-y-0.5 px-2 py-2 group"
-            onClick={() => navigate('/student/feedback')}
-          >
-            <span className="flex items-center justify-center w-12 h-12 rounded-full bg-gradient-to-br from-pink-50 to-white border border-pink-200 shadow-sm">
-              <MessageSquare className="w-6 h-6 text-pink-700" />
-            </span>
-            <span className="mt-1 text-sm font-medium text-pink-900">Feedback</span>
-          </Button>
-          {/* Voting */}
-          <Button
-            className="flex flex-col items-center justify-center gap-1 h-24 w-full rounded-xl bg-white border border-yellow-100 shadow-sm hover:shadow-md transition-transform transform-gpu hover:-translate-y-0.5 px-2 py-2 group"
-            onClick={() => navigate('/student/votings')}
-          >
-            <span className="flex items-center justify-center w-12 h-12 rounded-full bg-gradient-to-br from-yellow-50 to-white border border-yellow-200 shadow-sm">
-              <Vote className="w-6 h-6 text-yellow-700" />
-            </span>
-            <span className="mt-1 text-sm font-medium text-yellow-900">Voting</span>
-          </Button>
-          {/* Results */}
-          <Button
-            className="flex flex-col items-center justify-center gap-1 h-24 w-full rounded-xl bg-white border border-green-100 shadow-sm hover:shadow-md transition-transform transform-gpu hover:-translate-y-0.5 px-2 py-2 group"
-            onClick={() => navigate('/student/results', { state: { student } })}
-          >
-            <span className="flex items-center justify-center w-12 h-12 rounded-full bg-gradient-to-br from-green-50 to-white border border-green-200 shadow-sm">
-              <FileBarChart className="w-6 h-6 text-green-700" />
-            </span>
-            <span className="mt-1 text-sm font-medium text-green-900">Results</span>
-          </Button>
-          {/* Profile */}
-          <Button
-            className="flex flex-col items-center justify-center gap-1 h-24 w-full rounded-xl bg-white border border-indigo-100 shadow-sm hover:shadow-md transition-transform transform-gpu hover:-translate-y-0.5 px-2 py-2 group"
-            onClick={() => navigate('/student/profile')}
-          >
-            <span className="flex items-center justify-center w-12 h-12 rounded-full bg-gradient-to-br from-indigo-50 to-white border border-indigo-200 shadow-sm">
-              <User className="w-6 h-6 text-indigo-700" />
-            </span>
-            <span className="mt-1 text-sm font-medium text-indigo-900">Profile</span>
-          </Button>
-
-          {/* Credits */}
-          <Button
-            className="flex flex-col items-center justify-center gap-1 h-24 w-full rounded-xl bg-white border border-purple-100 shadow-sm hover:shadow-md transition-transform transform-gpu hover:-translate-y-0.5 px-2 py-2 group"
-            onClick={() => navigate('/credits')}
-          >
-            <span className="flex items-center justify-center w-12 h-12 rounded-full bg-gradient-to-br from-purple-50 to-white border border-purple-200 shadow-sm">
-              <Sparkles className="w-6 h-6 text-purple-700" />
-            </span>
-            <span className="mt-1 text-sm font-medium text-purple-900">Credits</span>
-          </Button>
-        </div>
+        {/* Main actions grid removed as requested */}
       </main>
       <div className="fixed bottom-0 left-0 w-full z-50">
         <StudentTabBar />
