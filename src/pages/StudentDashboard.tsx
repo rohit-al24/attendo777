@@ -621,7 +621,7 @@ const StudentDashboard = () => {
               </div>
             </Card>
 
-            {/* Performance */}
+            {/* Performancsdsde */}
             <Card
               id="section-performance"
               className="bg-card shadow-card rounded-xl border border-border p-6 transition-all duration-300 ease-out hover:-translate-y-[5px] motion-reduce:hover:translate-y-0 motion-reduce:transition-none"

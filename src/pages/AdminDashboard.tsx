@@ -16,7 +16,7 @@ const AdminDashboard = () => {
     });
   }, [navigate]);
 
-  // Live stats from DB
+  // Live stats from DBass
   const [stats, setStats] = useState({ students: 0, faculty: 0, classes: 0 });
 
   useEffect(() => {
