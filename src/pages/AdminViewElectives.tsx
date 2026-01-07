@@ -27,13 +27,11 @@ const AdminViewElectives = () => {
   const fetchVotesAndStudents = async (poll: any) => {
     setLoading(true);
     setSelectedPoll(poll);
-    // Get all votes for this poll
     const { data: votesData } = await supabase
       .from("elective_votes")
       .select("*")
       .eq("poll_id", poll.id);
     setVotes(votesData || []);
-    // Get all students who have voted (or all students if needed)
     const { data: studentsData } = await supabase
       .from("students")
       .select("id, name, register_number, department");
@@ -42,24 +40,19 @@ const AdminViewElectives = () => {
   };
 
   const getStudentVote = (studentId: string) => {
-    return votes.find(v => v.student_id === studentId)?.option ?? null;
+    return votes.find((v) => v.student_id === studentId)?.option ?? null;
   };
 
   const handleChangeElective = async (studentId: string, newOption: number) => {
     setSaving(studentId);
-    // Upsert vote for this student and poll
-    const existing = votes.find(v => v.student_id === studentId);
+    const existing = votes.find((v) => v.student_id === studentId);
     if (existing) {
-      await supabase
-        .from("elective_votes")
-        .update({ option: newOption })
-        .eq("id", existing.id);
+      await supabase.from("elective_votes").update({ option: newOption }).eq("id", existing.id);
     } else {
       await supabase
         .from("elective_votes")
         .insert({ poll_id: selectedPoll.id, student_id: studentId, option: newOption });
     }
-    // Refresh
     await fetchVotesAndStudents(selectedPoll);
     setSaving(null);
   };
@@ -70,7 +63,6 @@ const AdminViewElectives = () => {
       <main className="container mx-auto px-4 py-8 space-y-6">
         <Card className="p-6 space-y-4">
           <h2 className="text-xl font-bold mb-2">Electives Management</h2>
-          {/* Filters UI */}
           <div className="flex flex-wrap gap-2 mb-4">
             <select className="border rounded p-2 min-w-[160px]">
               <option>All Departments</option>
@@ -87,13 +79,13 @@ const AdminViewElectives = () => {
             <select
               className="border rounded p-2 min-w-[220px]"
               value={selectedPoll?.id || ""}
-              onChange={e => {
-                const poll = polls.find(p => p.id === Number(e.target.value));
+              onChange={(e) => {
+                const poll = polls.find((p) => p.id === Number(e.target.value));
                 if (poll) fetchVotesAndStudents(poll);
               }}
             >
               <option value="">-- Select Poll --</option>
-              {polls.map(poll => (
+              {polls.map((poll) => (
                 <option key={poll.id} value={poll.id}>
                   {poll.subject_code} - {poll.subject_name}
                 </option>
@@ -102,6 +94,7 @@ const AdminViewElectives = () => {
             <Button className="ml-auto">Export</Button>
           </div>
         </Card>
+
         {selectedPoll && (
           <Card className="p-6 space-y-4">
             <h2 className="text-xl font-bold mb-2">View Electives</h2>
@@ -113,17 +106,7 @@ const AdminViewElectives = () => {
                     <th className="border px-3 py-2">Name</th>
                     <th className="border px-3 py-2">Register Number</th>
                     <th className="border px-3 py-2">Department</th>
-                    
-                    
-                    
-                    
-                    
-                    
-                    
-                    
-                  
-                    
-                    ssName="border px-3 py-2">Change Course</th>
+                    <th className="border px-3 py-2">Change Course</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -136,13 +119,15 @@ const AdminViewElectives = () => {
                       <td className="border px-3 py-2">
                         <select
                           value={getStudentVote(stu.id) ?? ""}
-                          onChange={e => handleChangeElective(stu.id, Number(e.target.value))}
+                          onChange={(e) => handleChangeElective(stu.id, Number(e.target.value))}
                           disabled={saving === stu.id}
                           className="border rounded p-1 min-w-[180px]"
                         >
                           <option value="">Select</option>
-                          {selectedPoll.options.map((opt: string, i: number) => (
-                            <option key={i} value={i}>{opt}</option>
+                          {selectedPoll.options?.map((opt: string, i: number) => (
+                            <option key={i} value={i}>
+                              {opt}
+                            </option>
                           ))}
                         </select>
                       </td>
@@ -150,12 +135,15 @@ const AdminViewElectives = () => {
                   ))}
                 </tbody>
               </table>
-              <div className="text-xs text-muted-foreground mt-2">Total Students: {students.length}</div>
+              <div className="text-xs text-muted-foreground mt-2">
+                Total Students: {students.length}
+              </div>
             </div>
           </Card>
-          
-          '  
+        )}
+      </main>
+    </div>
+  );
+};
 
-          
-          
 export default AdminViewElectives;
