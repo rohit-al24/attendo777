@@ -113,7 +113,6 @@ const AdminViewElectives = () => {
                     <th className="border px-3 py-2">Name</th>
                     <th className="border px-3 py-2">Register Number</th>
                     <th className="border px-3 py-2">Department</th>
-                    <th cla
                     
                     
                     
@@ -122,13 +121,7 @@ const AdminViewElectives = () => {
                     
                     
                     
-                    
-                    
-                    4\
-                    ;
-                    "grfgdf;rek;'k; vbvvvvvvvvvvvvvvvv\
-          
-                    
+                  
                     
                     ssName="border px-3 py-2">Change Course</th>
                   </tr>
@@ -161,8 +154,8 @@ const AdminViewElectives = () => {
             </div>
           </Card>
           
-          '
-          '
+          '  
 
+          
           
 export default AdminViewElectives;
