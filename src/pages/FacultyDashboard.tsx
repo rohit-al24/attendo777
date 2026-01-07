@@ -138,43 +138,78 @@ const FacultyDashboard = () => {
           {/* Teaching Faculty Tab */}
           <TabsContent value="teaching" className="space-y-6 mb-6">
             {/* Today's Schedule */}
-            <Card className="shadow-sm">
-              <div className="p-6 space-y-4">
-                <h2 className="text-xl font-semibold flex items-center gap-2">
-                  <Calendar className="w-6 h-6 text-primary" />
-                  Today's Schedule
+            <Card className="shadow-medium border border-border/60">
+              <div className="p-6 space-y-5">
+              <div className="flex items-center justify-between gap-4 pb-4 border-b">
+                <h2 className="text-lg font-semibold flex items-center gap-2">
+                <Calendar className="w-5 h-5 text-primary" />
+                Today&apos;s Schedule
                 </h2>
-                <div className="space-y-3">
-                  {todayClasses.map((classItem) => (
-                    <Card key={classItem.period} className="border hover:border-primary/50 transition-colors">
-                      <div className="p-4 flex items-center justify-between">
-                        <div className="space-y-1">
-                          <p className="font-semibold text-lg">Period {classItem.period}</p>
-                          <p className="text-sm text-muted-foreground">{classItem.time}</p>
-                          <p className="text-sm"><span className="font-medium">Class:</span> {classItem.className}</p>
-                          <p className="text-sm"><span className="font-medium">Subject:</span> {classItem.subject}</p>
-                        </div>
-                        <Button 
-                          onClick={() => {
-                            if (classItem.block && classItem.block[0] === classItem.period) {
-                              setAttendanceDialog({
-                                open: true,
-                                periods: classItem.block,
-                                className: classItem.className,
-                                subject: classItem.subject,
-                                classId: classItem.classId
-                              });
-                            } else {
-                              // Single period, go directly
-                              navigate("/faculty/attendance-marking", { state: { classId: classItem.classId, subject: classItem.subject, period: classItem.period, time: classItem.time } });
-                            }
-                          }}
-                        >
-                          <ClipboardList className="w-4 h-4 mr-2" />
-                          Take Attendance
-                        </Button>
+              </div>
+
+              <div className="space-y-3">
+                {todayClasses.length === 0 ? (
+                <div className="rounded-lg border border-dashed border-border p-6 text-sm text-muted-foreground">
+                  No classes scheduled for today.
+                </div>
+                ) : (
+                todayClasses.map((classItem) => (
+                  <Card
+                  key={classItem.period}
+                  className="border border-border/60 bg-background/40 hover:bg-background/70 hover:border-primary/40 transition-colors"
+                  >
+                  <div className="p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <span className="inline-flex items-center rounded-md bg-primary/10 text-primary px-2 py-0.5 text-xs font-medium">
+                      Period {classItem.period}
+                      </span>
+                      {classItem.time ? (
+                      <span className="text-xs text-muted-foreground">{classItem.time}</span>
+                      ) : null}
+                    </div>
+
+                    <div className="text-sm leading-relaxed">
+                      <div>
+                      <span className="text-muted-foreground">Class:</span>{" "}
+                      <span className="font-medium text-foreground">{classItem.className}</span>
                       </div>
-                    </Card>
+                      <div>
+                      <span className="text-muted-foreground">Subject:</span>{" "}
+                      <span className="font-medium text-foreground">{classItem.subject}</span>
+                      </div>
+                    </div>
+                    </div>
+
+                    <Button
+                    size="sm"
+                    className="sm:self-center"
+                    onClick={() => {
+                      if (classItem.block && classItem.block[0] === classItem.period) {
+                      setAttendanceDialog({
+                        open: true,
+                        periods: classItem.block,
+                        className: classItem.className,
+                        subject: classItem.subject,
+                        classId: classItem.classId,
+                      });
+                      } else {
+                      navigate("/faculty/attendance-marking", {
+                        state: {
+                        classId: classItem.classId,
+                        subject: classItem.subject,
+                        period: classItem.period,
+                        time: classItem.time,
+                        },
+                      });
+                      }
+                    }}
+                    >
+                    <ClipboardList className="w-4 h-4 mr-2" />
+                    Take Attendance
+                    </Button>
+                  </div>
+                  </Card>
                   ))}
                 </div>
       {/* Attendance dialog for continuous blocks */}
