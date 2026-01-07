@@ -24,7 +24,7 @@ const StudentAnnouncements = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-muted/30">
+    <div className="min-h-screen bg-background">
       <MobileHeader title="Announcements" />
   <main className="container mx-auto px-4 py-8 space-y-6 pb-20">
         {loading ? (

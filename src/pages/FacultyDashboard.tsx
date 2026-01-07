@@ -122,7 +122,7 @@ const FacultyDashboard = () => {
   }, [navigate]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-background to-muted/30">
+    <div className="min-h-screen flex flex-col bg-background">
       <MobileHeader title="Faculty Portal" />
       
 
@@ -138,15 +138,15 @@ const FacultyDashboard = () => {
           {/* Teaching Faculty Tab */}
           <TabsContent value="teaching" className="space-y-6 mb-6">
             {/* Today's Schedule */}
-            <Card className="shadow-medium">
+            <Card className="shadow-sm">
               <div className="p-6 space-y-4">
-                <h2 className="text-2xl font-bold flex items-center gap-2">
+                <h2 className="text-xl font-semibold flex items-center gap-2">
                   <Calendar className="w-6 h-6 text-primary" />
                   Today's Schedule
                 </h2>
                 <div className="space-y-3">
                   {todayClasses.map((classItem) => (
-                    <Card key={classItem.period} className="border-2 hover:border-primary transition-smooth">
+                    <Card key={classItem.period} className="border hover:border-primary/50 transition-colors">
                       <div className="p-4 flex items-center justify-between">
                         <div className="space-y-1">
                           <p className="font-semibold text-lg">Period {classItem.period}</p>
@@ -155,7 +155,6 @@ const FacultyDashboard = () => {
                           <p className="text-sm"><span className="font-medium">Subject:</span> {classItem.subject}</p>
                         </div>
                         <Button 
-                          className="gradient-primary"
                           onClick={() => {
                             if (classItem.block && classItem.block[0] === classItem.period) {
                               setAttendanceDialog({
@@ -193,7 +192,7 @@ const FacultyDashboard = () => {
               <p className="mt-2">Do you want to mark attendance for all these periods at once?</p>
             </div>
             <DialogFooter>
-              <Button className="gradient-primary" onClick={() => {
+              <Button onClick={() => {
                 // Navigate to attendance-marking with periods in query and pass classId/subject/time via state
                 const periodsQuery = attendanceDialog.periods.join(",");
                 const path = `/faculty/attendance-marking?periods=${periodsQuery}`;

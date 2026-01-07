@@ -82,7 +82,7 @@ const AdminDashboard = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-muted/30">
+    <div className="min-h-screen bg-background">
       {/* Minimal status bar/header for Android and browser */}
       <MobileHeader title="Admin Portal" />
       
@@ -90,11 +90,11 @@ const AdminDashboard = () => {
       <main className="container mx-auto px-4 py-8 space-y-6">
         {/* Stats Cards */}
         <div className="grid md:grid-cols-3 gap-6">
-          <Card className="shadow-medium hover:shadow-large transition-smooth cursor-pointer" onClick={() => navigate('/admin/students')}>
+          <Card className="cursor-pointer shadow-sm hover:shadow-md transition-shadow" onClick={() => navigate('/admin/students')}>
             <div className="p-6 space-y-4">
               <div className="flex items-center justify-between">
-                <div className="w-12 h-12 gradient-primary rounded-xl flex items-center justify-center">
-                  <GraduationCap className="w-6 h-6 text-white" />
+                <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center">
+                  <GraduationCap className="w-6 h-6 text-primary" />
                 </div>
               </div>
               <div>
@@ -103,11 +103,11 @@ const AdminDashboard = () => {
               </div>
             </div>
           </Card>
-          <Card className="shadow-medium hover:shadow-large transition-smooth">
+          <Card className="shadow-sm hover:shadow-md transition-shadow">
             <div className="p-6 space-y-4">
               <div className="flex items-center justify-between">
-                <div className="w-12 h-12 gradient-secondary rounded-xl flex items-center justify-center">
-                  <Users className="w-6 h-6 text-white" />
+                <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center">
+                  <Users className="w-6 h-6 text-primary" />
                 </div>
               </div>
               <div>
@@ -116,11 +116,11 @@ const AdminDashboard = () => {
               </div>
             </div>
           </Card>
-          <Card className="shadow-medium hover:shadow-large transition-smooth">
+          <Card className="shadow-sm hover:shadow-md transition-shadow">
             <div className="p-6 space-y-4">
               <div className="flex items-center justify-between">
-                <div className="w-12 h-12 gradient-accent rounded-xl flex items-center justify-center">
-                  <FileText className="w-6 h-6 text-white" />
+                <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center">
+                  <FileText className="w-6 h-6 text-primary" />
                 </div>
               </div>
               <div>
@@ -132,23 +132,23 @@ const AdminDashboard = () => {
         </div>
 
         {/* Management Options */}
-        <Card className="shadow-medium">
+        <Card className="shadow-sm">
           <div className="p-6 space-y-6">
-            <h2 className="text-2xl font-bold">System Management</h2>
+            <h2 className="text-xl font-semibold">System Management</h2>
             <div className="grid md:grid-cols-2 gap-4">
               {managementOptions.map((option, index) => (
                 <Card 
                   key={index}
-                  className={`border-2 transition-smooth group ${
+                  className={`border transition-colors group ${
                     option.available 
-                      ? 'hover:border-primary cursor-pointer' 
+                      ? 'hover:border-primary/50 cursor-pointer' 
                       : 'opacity-60 cursor-not-allowed'
                   }`}
                   onClick={() => option.available && navigate(option.path)}
                 >
                   <div className="p-6 space-y-3">
                     <div className={`w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center ${
-                      option.available ? 'group-hover:scale-110 transition-bounce' : ''
+                      option.available ? 'group-hover:scale-105 transition-transform' : ''
                     }`}>
                       <option.icon className="w-6 h-6 text-primary" />
                     </div>

@@ -21,16 +21,16 @@ export default function FacultyActivities() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-muted/30">
+    <div className="min-h-screen bg-background">
       <MobileHeader title="Faculty Activities" />
       <main className="container mx-auto px-4 py-8">
-        <Card className="p-6 shadow-medium">
+        <Card className="p-6 shadow-sm">
           <h2 className="text-2xl font-bold mb-4">Faculty Activities</h2>
           {loading ? <div>Loading...</div> : (
             <div className="overflow-auto">
               <table className="w-full border">
                 <thead>
-                  <tr className="bg-gray-100">
+                  <tr className="bg-muted">
                     <th>Time</th>
                     <th>Attendance ID</th>
                     <th>Previous</th>

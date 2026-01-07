@@ -231,7 +231,7 @@ const handleCreateFaculty = async () => {
 };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-muted/30">
+    <div className="min-h-screen bg-background">
       <MobileHeader title="Faculty Management" />
 
       <main className="container mx-auto px-4 py-8 space-y-6">
@@ -239,7 +239,7 @@ const handleCreateFaculty = async () => {
           <h1 className="text-3xl font-bold">Faculty Management</h1>
           <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
             <DialogTrigger asChild>
-              <Button className="gradient-secondary">
+              <Button>
                 <UserPlus className="w-4 h-4 mr-2" />
                 Create Faculty Account
               </Button>

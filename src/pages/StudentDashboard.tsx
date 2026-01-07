@@ -1,123 +1,39 @@
+import React, { useEffect, useMemo, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import StudentWidgets from "@/components/StudentWidgets";
-// F1 car style name animation with lightning effect
-const F1NameLightning = ({ name }: { name?: string }) => {
-  const [animating, setAnimating] = useState(true);
-  const [style, setStyle] = useState<React.CSSProperties>({ transform: 'translateX(100vw)', filter: 'brightness(2) drop-shadow(0 0 8px #fff)' });
-  useEffect(() => {
-    let start = Date.now();
-    let raf: number;
-    const duration = 3000;
-    const animate = () => {
-      const elapsed = Date.now() - start;
-      if (elapsed < duration) {
-        // F1 car: fast to slow slide-in
-        const progress = elapsed / duration;
-        const ease = 1 - Math.pow(1 - progress, 2);
-        const x = 100 - 100 * ease; // from 100vw to 0
-        const glow = 2 - ease; // glow fades out
-        setStyle({
-          transform: `translateX(${x}vw)`,
-          transition: 'transform 0.05s linear',
-          filter: `brightness(${glow}) drop-shadow(0 0 ${8 * glow}px #fff)`,
-        });
-        raf = window.requestAnimationFrame(animate);
-      } else {
-        setStyle({
-          transform: 'translateX(0)',
-          transition: 'transform 0.5s cubic-bezier(0.22, 1, 0.36, 1)',
-          filter: 'brightness(1.2) drop-shadow(0 0 12px #00f8) drop-shadow(0 0 24px #fff)',
-        });
-        setAnimating(false);
-      }
-    };
-    animate();
-    return () => { if (raf) window.cancelAnimationFrame(raf); };
-  }, []);
-  return (
-    <h2
-      className="text-2xl sm:text-3xl font-bold tracking-tight relative"
-      style={style}
-    >
-      {name}
-      {animating && (
-        <span className="absolute left-0 top-1/2 -translate-y-1/2 w-10 h-2 bg-gradient-to-r from-yellow-400 via-white to-blue-400 animate-pulse" style={{ zIndex: 1, filter: 'blur(2px)' }} />
-      )}
-    </h2>
-  );
-};
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { LogOut, User, Megaphone, Vote, FileBarChart, MessageSquare, IdCard, Bell, Mic, Sparkles, Music, Briefcase, BookOpen, ClipboardList, Award, Users, ShieldCheck, Crosshair } from "lucide-react";
+import {
+  BarChart3,
+  BookOpen,
+  CalendarDays,
+  GraduationCap,
+  Home,
+  LogOut,
+  Megaphone,
+  Settings,
+  User2,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
 
-// Kabali Voice Assistant Bar (persistent, expandable)
-const kabaliLogo = (
-  <span className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-gradient-to-br from-black via-gray-800 to-slate-700 shadow-lg border-2 border-white">
-    <Music className="w-6 h-6 text-yellow-400" />
-  </span>
-);
+type TimetableItem = {
+  period_number: number;
+  subject?: string | null;
+  subject_name?: string | null;
+};
 
-const KabaliBar = () => {
-  const [expanded, setExpanded] = useState(false);
-  const [listening, setListening] = useState(false);
-  const [transcript, setTranscript] = useState("");
-  const [replyLines, setReplyLines] = useState<string[]>([]);
-  const [showLines, setShowLines] = useState(0);
-  const [loading, setLoading] = useState(false);
-  const recognitionRef = useRef<any>(null);
+type NavItem = {
+  key: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  type: "route" | "scroll";
+  target: string;
+};
 
-  // Setup Web Speech API
-  useEffect(() => {
-    if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) return;
-    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    recognitionRef.current = new SpeechRecognition();
-    recognitionRef.current.lang = 'en-US';
-    recognitionRef.current.interimResults = false;
-    recognitionRef.current.maxAlternatives = 1;
-    recognitionRef.current.onresult = (event: any) => {
-      const text = event.results[0][0].transcript;
-      setTranscript(text);
-      setListening(false);
-      handleSend(text);
-    };
-    recognitionRef.current.onerror = () => {
-      setListening(false);
-    };
-    // eslint-disable-next-line
-  }, []);
+/*
+  NOTE: Legacy dashboard/assistant code below is intentionally disabled.
+  The dashboard was rebuilt into a clean sidebar + card-grid layout.
 
-  // Stop speech synthesis if speaking
-  const stopSpeaking = () => {
-    if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
-      window.speechSynthesis.cancel();
-    }
-  };
-
-  const startListening = () => {
-    stopSpeaking();
-    setTranscript("");
-    setReplyLines([]);
-    setShowLines(0);
-    setListening(true);
-    recognitionRef.current?.start();
-  };
-
-  const stopListening = () => {
-    setListening(false);
-    recognitionRef.current?.stop();
-    stopSpeaking();
-  };
-
-  async function handleSend(text: string) {
-    setLoading(true);
-    setReplyLines([]);
-    setShowLines(0);
-    try {
-      const res = await fetch("http://localhost:4001/api/assistant", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: text })
-      });
       const data = await res.json();
       const replyText = data.reply || "(No response)";
       // Split reply into lines (simulate lyrics)
@@ -280,9 +196,12 @@ const ProfilePhotoSpin = ({ profileUrl, fullName }: { profileUrl?: string; fullN
     );
   };
 
+*/
+
 const StudentDashboard = () => {
   const navigate = useNavigate();
   const location = useLocation();
+
   const [student, setStudent] = useState<any>(() => {
     try {
       const str = sessionStorage.getItem("student");
@@ -291,254 +210,548 @@ const StudentDashboard = () => {
       return null;
     }
   });
-  const [showAnnouncement, setShowAnnouncement] = useState(false);
+
+  const [classInfo, setClassInfo] = useState<any>(null);
+  const [attendancePercentage, setAttendancePercentage] = useState<number | null>(null);
+  const [timetable, setTimetable] = useState<TimetableItem[]>([]);
+  const [loadingTimetable, setLoadingTimetable] = useState(false);
   const [announcement, setAnnouncement] = useState<any>(null);
-  const [classMap, setClassMap] = useState<{ [id: string]: string }>({});
+  const [activeNav, setActiveNav] = useState<string>("home");
 
   useEffect(() => {
     // Always refresh student from Supabase on mount (by id in sessionStorage)
     const fetchStudent = async () => {
       try {
-        // If navigation brought a student, persist it
         const navStudent: any = (location.state as any)?.student;
         if (navStudent) {
-          try { sessionStorage.setItem('student', JSON.stringify(navStudent)); } catch {}
+          try {
+            sessionStorage.setItem("student", JSON.stringify(navStudent));
+          } catch {
+            // ignore
+          }
           setStudent(navStudent);
           return;
         }
+
         const str = sessionStorage.getItem("student");
         const localStudent = str ? JSON.parse(str) : null;
+
         if (localStudent?.id) {
-          const { data, error } = await supabase.from('students').select('*').eq('id', localStudent.id).single();
+          const { data } = await supabase.from("students").select("*").eq("id", localStudent.id).single();
           if (data) {
             setStudent(data);
-            sessionStorage.setItem('student', JSON.stringify(data));
-          } else {
-            setStudent(localStudent); // fallback
+            try {
+              sessionStorage.setItem("student", JSON.stringify(data));
+            } catch {
+              // ignore
+            }
+            return;
           }
-        } else {
-          setStudent(localStudent);
         }
+
+        setStudent(localStudent);
       } catch {
         setStudent(null);
       }
     };
     fetchStudent();
   }, [location.state]);
-  const [classInfo, setClassInfo] = useState<any>(null);
-  const [widgetConfig, setWidgetConfig] = useState<any>(null);
-  const [attendancePercentage, setAttendancePercentage] = useState<number | null>(null);
-  const [timetableOpen, setTimetableOpen] = useState(false);
-  const [timetable, setTimetable] = useState<any[]>([]);
-  const [loadingTimetable, setLoadingTimetable] = useState(false);
-
-  // No auth gating for students; rely on in-app login and sessionStorage
 
   useEffect(() => {
     if (!student) {
-      navigate('/student-login');
+      navigate("/student-login");
       return;
     }
-    // Load widget configuration from student profile or localStorage
-    try {
-      const fromStudent = (student as any)?.widget_config;
-      if (fromStudent) {
-        setWidgetConfig(typeof fromStudent === 'string' ? JSON.parse(fromStudent) : fromStudent);
-      } else if (student?.id) {
-        const key = `widgetConfig_${student.id}`;
-        const raw = localStorage.getItem(key);
-        if (raw) setWidgetConfig(JSON.parse(raw));
-      }
-    } catch {
-      setWidgetConfig(null);
-    }
+
     const fetchClass = async () => {
       const { data } = await supabase
-        .from('classes')
-        .select('class_name, department')
-        .eq('id', student.class_id)
+        .from("classes")
+        .select("class_name, department")
+        .eq("id", student.class_id)
         .single();
       setClassInfo(data);
     };
-    fetchClass();
 
-    // Fetch overall attendance percentage for dashboard
     const fetchAttendancePct = async () => {
       try {
         const { data } = await supabase
-          .from('attendance_records')
-          .select('status')
-          .eq('student_id', student.id);
+          .from("attendance_records")
+          .select("status")
+          .eq("student_id", student.id);
+
         if (!data) {
           setAttendancePercentage(null);
           return;
         }
+
         const total = data.length;
-        const present = data.filter((r: any) => r.status === 'present').length;
-        const onduty = data.filter((r: any) => r.status === 'onduty').length;
+        const present = data.filter((r: any) => r.status === "present").length;
+        const onduty = data.filter((r: any) => r.status === "onduty").length;
         const effectivePresent = present + onduty;
         const pct = total ? Math.round((effectivePresent / total) * 1000) / 10 : 0;
         setAttendancePercentage(pct);
-      } catch (e) {
+      } catch {
         setAttendancePercentage(null);
       }
     };
+
+    fetchClass();
     fetchAttendancePct();
   }, [student, navigate]);
 
   useEffect(() => {
-    // Fetch all classes for mapping
-    const fetchClasses = async () => {
-      const { data } = await supabase.from("classes").select("id, class_name");
-      if (data) {
-        const map: { [id: string]: string } = {};
-        data.forEach((c: any) => { map[c.id] = c.class_name; });
-        setClassMap(map);
+    const fetchTodayTimetable = async () => {
+      if (!student?.class_id) return;
+      const today = new Date();
+      const jsDay = today.getDay();
+      // DB uses 1=Monday ... 6=Saturday; Sunday (0) has no schedule
+      if (jsDay === 0) {
+        setTimetable([]);
+        return;
       }
+
+      setLoadingTimetable(true);
+      const { data } = await supabase
+        .from("timetable")
+        .select("period_number,subject")
+        .eq("class_id", student.class_id)
+        .eq("day_of_week", jsDay)
+        .order("period_number", { ascending: true });
+      setTimetable((data as any[]) || []);
+      setLoadingTimetable(false);
     };
-    fetchClasses();
-    // Fetch announcement for popup
+
+    fetchTodayTimetable();
+  }, [student?.class_id]);
+
+  useEffect(() => {
+    // Latest announcement for students (shown in Updates card)
     const fetchAnnouncement = async () => {
       const { data } = await (supabase as any)
         .from("announcements")
         .select("*")
         .in("target", ["students", "both"])
-        .eq("show_in_start", true)
         .order("created_at", { ascending: false })
         .limit(1);
-      if (data && data.length > 0) {
-        setAnnouncement(data[0]);
-        setShowAnnouncement(true);
-        // Auto-close after 5 seconds
-        setTimeout(() => setShowAnnouncement(false), 5000);
-      }
+      if (data && data.length > 0) setAnnouncement(data[0]);
     };
     fetchAnnouncement();
   }, []);
 
-  const [assistantOpen, setAssistantOpen] = useState(false);
-  // ...existing code...
-  // Only one return statement for the component:
-  return (
-    <div className="min-h-screen bg-[#f6f8fa]">
-      <MobileHeader 
-        title="Student Dashboard"
-        right={
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-8 px-2 py-1 text-xs rounded-md w-auto border-neutral-300 text-neutral-700 hover:bg-neutral-200"
-            onClick={() => { try { sessionStorage.removeItem('student'); } catch {}; navigate('/login-selection'); }}
-          >
-            <LogOut className="w-3.5 h-3.5 mr-1.5" />
-            Logout
-          </Button>
-        }
-      />
+  const dateParts = useMemo(() => {
+    const now = new Date();
+    return {
+      weekday: now.toLocaleDateString(undefined, { weekday: "long" }),
+      full: now.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }),
+    };
+  }, []);
 
-      {/* Profile Card */}
-      <div className="w-full max-w-xl mx-auto mt-4 rounded-b-2xl bg-gradient-to-tr from-blue-800 to-cyan-500 shadow-lg px-6 py-6 flex items-center gap-4 relative">
-        <div className="flex-shrink-0">
-          <div className="w-16 h-16 rounded-full bg-white flex items-center justify-center text-blue-800 font-bold text-xl border-4 border-blue-100 shadow-md">
-            {student?.full_name ? student.full_name.split(' ').map((n: string) => n[0]).join('.').toUpperCase() : 'S'}
+  const todayCourses = useMemo(() => {
+    const list = Array.isArray(timetable) ? timetable : [];
+    return list
+      .filter((t) => t.period_number >= 1 && t.period_number <= 7)
+      .sort((a, b) => a.period_number - b.period_number);
+  }, [timetable]);
+
+  const navItems: NavItem[] = useMemo(
+    () => [
+      { key: "home", label: "Home", icon: Home, type: "scroll", target: "top" },
+      { key: "attendance", label: "Attendance", icon: BookOpen, type: "route", target: "/student/attendance" },
+      { key: "updates", label: "Updates", icon: Megaphone, type: "route", target: "/student/announcements" },
+      { key: "profile", label: "Profile", icon: User2, type: "route", target: "/student/profile" },
+      { key: "courses", label: "Courses", icon: GraduationCap, type: "scroll", target: "section-courses" },
+      { key: "analytics", label: "Analytics", icon: BarChart3, type: "scroll", target: "section-performance" },
+      { key: "settings", label: "Settings", icon: Settings, type: "scroll", target: "section-actions" },
+    ],
+    [],
+  );
+
+  const handleNav = (item: NavItem) => {
+    setActiveNav(item.key);
+    if (item.type === "route") {
+      navigate(item.target);
+      return;
+    }
+
+    const el = item.target === "top" ? document.documentElement : document.getElementById(item.target);
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const initials = useMemo(() => {
+    const name: string = student?.full_name || "Student";
+    return name
+      .split(" ")
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((n) => n.charAt(0).toUpperCase())
+      .join("");
+  }, [student?.full_name]);
+
+  const logout = () => {
+    try {
+      sessionStorage.removeItem("student");
+    } catch {
+      // ignore
+    }
+    navigate("/login-selection");
+  };
+
+  const ProgressCircle = ({ percentage }: { percentage: number | null }) => {
+    const pct = typeof percentage === "number" ? Math.max(0, Math.min(100, percentage)) : null;
+    const size = 120;
+    const strokeWidth = 10;
+    const radius = (size - strokeWidth) / 2;
+    const circumference = 2 * Math.PI * radius;
+    const dashOffset = pct === null ? circumference : circumference * (1 - pct / 100);
+    const good = pct !== null && pct >= 75;
+
+    return (
+      <div className="relative" style={{ width: size, height: size }} aria-label="Attendance progress">
+        <svg className="-rotate-90" width={size} height={size} role="img">
+          <defs>
+            <linearGradient id="successGradient" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="hsl(var(--success-1))" />
+              <stop offset="100%" stopColor="hsl(var(--success-2))" />
+            </linearGradient>
+          </defs>
+          <circle
+            cx={size / 2}
+            cy={size / 2}
+            r={radius}
+            fill="none"
+            stroke="hsl(var(--border))"
+            strokeWidth={strokeWidth}
+          />
+          <circle
+            cx={size / 2}
+            cy={size / 2}
+            r={radius}
+            fill="none"
+            stroke={good ? "url(#successGradient)" : "hsl(var(--destructive))"}
+            strokeWidth={strokeWidth}
+            strokeLinecap="round"
+            strokeDasharray={circumference}
+            strokeDashoffset={dashOffset}
+            style={{ transition: "stroke-dashoffset 0.7s ease, stroke 0.3s ease" }}
+            className="motion-reduce:transition-none"
+          />
+        </svg>
+        <div className="absolute inset-0 grid place-items-center">
+          <div className="text-center">
+            <div className="text-[28px] leading-none font-bold text-foreground">
+              {pct === null ? "—" : `${pct.toFixed(1)}%`}
+            </div>
+            <div className="text-[13px] text-muted-foreground">Attendance</div>
           </div>
         </div>
-        <div className="flex-1 min-w-0 text-white">
-          <div className="font-semibold text-lg truncate">{student?.full_name || 'Student Name'}</div>
-          <div className="text-xs opacity-90 mt-0.5">{student?.roll_number || student?.id || 'ID'}</div>
-          <div className="text-xs opacity-80">{classInfo?.class_name || 'Class'}</div>
-        </div>
-        <button className="absolute top-3 right-4 text-white/80 hover:text-white" onClick={() => navigate('/student/profile')} title="Profile">
-          <User className="w-5 h-5" />
-        </button>
       </div>
+    );
+  };
 
-        {/* Day + Attendance header */}
-        <div className="container mx-auto px-4 pt-4 max-w-xl">
-          <div className="rounded-xl bg-white/60 backdrop-blur-md p-4 flex items-center justify-between shadow-md">
-            <div>
-              <div className="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-800">{new Date().toLocaleDateString(undefined, { weekday: 'long' })}</div>
-              <div className="text-sm text-slate-600 mt-1">{new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}</div>
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Fixed sidebar (desktop/tablet) */}
+      <aside className="hidden md:flex fixed inset-y-0 left-0 z-40 bg-card border-r border-border shadow-card">
+        <div className="h-full w-[80px] desktop:w-[260px] flex flex-col">
+          <div className="p-4 desktop:p-6">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center text-white shadow-card">
+                <GraduationCap className="w-5 h-5" />
+              </div>
+              <div className="hidden desktop:block">
+                <div className="text-sm uppercase tracking-wide text-muted-foreground">Student</div>
+                <div className="text-lg font-bold text-gradient-primary leading-tight">Dashboard</div>
+              </div>
             </div>
-            <div className="text-right">
-              <div className="text-sm text-slate-500">Attendance</div>
-              <div className="flex flex-col items-center justify-center">
-                {/* Circular attendance indicator */}
-                <div className="relative w-16 h-16 flex items-center justify-center">
-                  <svg className="absolute top-0 left-0" width="64" height="64" viewBox="0 0 64 64">
-                    <circle cx="32" cy="32" r="28" fill="none" stroke="#e5e7eb" strokeWidth="6" />
-                    <circle
-                      cx="32"
-                      cy="32"
-                      r="28"
-                      fill="none"
-                      stroke={attendancePercentage !== null && attendancePercentage >= 75 ? '#22c55e' : '#ef4444'}
-                      strokeWidth="6"
-                      strokeDasharray={2 * Math.PI * 28}
-                      strokeDashoffset={attendancePercentage !== null ? (2 * Math.PI * 28 * (1 - attendancePercentage / 100)) : 2 * Math.PI * 28}
-                      strokeLinecap="round"
-                      style={{ transition: 'stroke-dashoffset 0.6s, stroke 0.3s' }}
-                    />
-                  </svg>
-                  <span className={`absolute w-full text-center text-xl font-bold ${attendancePercentage !== null && attendancePercentage >= 75 ? 'text-emerald-600' : 'text-red-500'}`}>{attendancePercentage !== null ? `${attendancePercentage}%` : '—'}</span>
+          </div>
+
+          <nav className="px-3 desktop:px-4 space-y-2" aria-label="Primary navigation">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const active = activeNav === item.key;
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => handleNav(item)}
+                  className={cn(
+                    "w-full flex items-center gap-3 px-3 py-3 rounded-xl transition-colors duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    active ? "bg-primary/10 text-primary" : "text-foreground hover:bg-muted",
+                  )}
+                >
+                  <Icon className={cn("w-5 h-5", active ? "text-primary" : "text-muted-foreground")} />
+                  <span className="hidden desktop:inline text-sm font-medium truncate">{item.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+
+          <div className="mt-auto p-3 desktop:p-4">
+            <div className="rounded-xl bg-muted p-3 desktop:p-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full gradient-primary flex items-center justify-center text-white font-bold">
+                  {initials}
+                </div>
+                <div className="hidden desktop:block min-w-0">
+                  <div className="font-semibold text-foreground truncate">{student?.full_name || "Student"}</div>
+                  <div className="text-[13px] text-muted-foreground truncate">
+                    {student?.roll_number || classInfo?.class_name || ""}
+                  </div>
                 </div>
               </div>
-              <div className="mt-2">
-                {/* View Timetable button removed as requested */}
+              <div className="mt-3">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full justify-center"
+                  onClick={logout}
+                  aria-label="Logout"
+                >
+                  <LogOut className="w-4 h-4" />
+                  <span className="hidden desktop:inline">Logout</span>
+                </Button>
               </div>
-            </div>
-          </div>
-          {/* Daily Timetable Box */}
-          <div className="mt-4 rounded-xl bg-white border border-blue-100 shadow p-4">
-            <div className="font-semibold text-lg text-blue-800 mb-2">Today's Class Timetable</div>
-            <div className="space-y-2">
-              {/* Render 1st to 7th hour timetable for today */}
-              {(Array.isArray(timetable) ? timetable : []).filter((t: any) => t.period_number >= 1 && t.period_number <= 7).length > 0 ? (
-                (timetable as any[]).filter((t: any) => t.period_number >= 1 && t.period_number <= 7).map((t: any, idx: number) => (
-                  <div key={idx} className="flex items-center justify-between px-2 py-1 rounded bg-blue-50">
-                    <span className="font-medium text-slate-700">{t.period_number} Hour</span>
-                    <span className="text-blue-900 font-semibold">{t.subject_name || t.subject || '—'}</span>
-                    <span className="text-xs text-slate-500">{t.start_time ? `${t.start_time} - ${t.end_time}` : ''}</span>
-                  </div>
-                ))
-              ) : (
-                <div className="text-slate-500 text-sm">No classes scheduled for today.</div>
-              )}
             </div>
           </div>
         </div>
+      </aside>
 
-        {/* Student Widgets */}
-        {/* App Creators section removed as requested */}
-
-        {/* Announcement Card (if any) - moved up below header */}
-        {announcement && (
-          <div className="container mx-auto px-4 max-w-xl mt-4">
-            <div className="rounded-xl bg-gradient-to-tr from-white via-blue-50 to-cyan-50 border border-blue-200 shadow p-4">
-              <div className="flex items-center gap-2 mb-1">
-                <Megaphone className="w-5 h-5 text-blue-700" />
-                <span className="font-semibold text-blue-800 text-base">Announcement</span>
+      {/* Mobile top nav */}
+      <div className="md:hidden sticky top-0 z-50 bg-card border-b border-border shadow-card">
+        <div className="px-5 py-4">
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center text-white shadow-card">
+                <GraduationCap className="w-5 h-5" />
               </div>
-              <div className="font-bold text-neutral-800 mb-1">{announcement.title || 'Success'}</div>
-              <div className="text-neutral-700 text-sm mb-1">{announcement.message}</div>
-              <div className="flex justify-between items-center mt-2">
-                <span className="text-xs text-blue-700 font-medium">{announcement.classes && announcement.classes.length > 0 ? announcement.classes.map((id: string) => classMap[id] || id).join(', ') : classInfo?.class_name || ''}</span>
-                {announcement.image_url && (
-                  <img src={announcement.image_url} alt="Announcement" className="max-h-12 rounded border border-blue-100 ml-2" />
-                )}
+              <div>
+                <div className="text-sm font-bold text-gradient-primary leading-tight">Student Dashboard</div>
+                <div className="text-[13px] text-muted-foreground">{dateParts.full}</div>
               </div>
             </div>
+            <button
+              type="button"
+              onClick={logout}
+              className="h-10 w-10 rounded-lg border border-border bg-background hover:bg-muted transition-colors duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              aria-label="Logout"
+            >
+              <LogOut className="w-4 h-4 mx-auto" />
+            </button>
           </div>
-        )}
-
-      {/* Main Actions Grid (updated compact responsive styles) */}
-      <main className="container mx-auto px-3 py-4 space-y-4 pb-28 max-w-xl">
-        {/* Main actions grid removed as requested */}
-      </main>
-      <div className="fixed bottom-0 left-0 w-full z-50">
-        <StudentTabBar />
+          <div className="mt-4 flex gap-2 overflow-x-auto pb-1" aria-label="Mobile navigation">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const active = activeNav === item.key;
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => handleNav(item)}
+                  className={cn(
+                    "flex items-center gap-2 whitespace-nowrap px-4 py-2 rounded-xl border transition-colors duration-300 ease-out",
+                    active ? "bg-primary/10 text-primary border-primary/20" : "bg-background text-foreground border-border hover:bg-muted",
+                  )}
+                >
+                  <Icon className="w-4 h-4" />
+                  <span className="text-sm font-medium">{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </div>
-      
+
+      {/* Main content */}
+      <main className="md:pl-[80px] desktop:pl-[260px]">
+        <div className="px-5 py-6 md:px-[30px] md:py-[30px] animate-fade-in-up motion-reduce:animate-none" id="top">
+          <header className="hidden md:flex items-start justify-between gap-6 mb-6">
+            <div>
+              <h1 className="text-[28px] font-bold text-foreground">Student Dashboard</h1>
+              <div className="text-[14px] text-muted-foreground mt-1">
+                {student?.full_name || "Student"}
+                {classInfo?.class_name ? ` • ${classInfo.class_name}` : ""}
+              </div>
+            </div>
+            <div className="rounded-xl bg-card border border-border shadow-card px-4 py-3 flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                <CalendarDays className="w-5 h-5 text-primary" />
+              </div>
+              <div>
+                <div className="text-sm font-semibold text-foreground">{dateParts.weekday}</div>
+                <div className="text-[13px] text-muted-foreground">{dateParts.full}</div>
+              </div>
+            </div>
+          </header>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 desktop:grid-cols-3 gap-[25px]">
+            {/* Courses & Schedule */}
+            <Card
+              id="section-courses"
+              className="bg-card shadow-card rounded-xl border border-border p-6 transition-all duration-300 ease-out hover:-translate-y-[5px] motion-reduce:hover:translate-y-0 motion-reduce:transition-none"
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h2 className="text-[22px] font-bold text-gradient-primary">Courses & Schedule</h2>
+                  <p className="text-[14px] text-muted-foreground mt-1">Today’s timetable (1st–7th hour)</p>
+                </div>
+                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
+                  <GraduationCap className="w-6 h-6 text-primary" />
+                </div>
+              </div>
+
+              <div className="mt-5 space-y-3">
+                {loadingTimetable ? (
+                  <div className="text-[14px] text-muted-foreground">Loading timetable…</div>
+                ) : todayCourses.length > 0 ? (
+                  todayCourses.map((t) => (
+                    <div key={t.period_number} className="flex items-center justify-between gap-4">
+                      <div className="min-w-0">
+                        <div className="font-bold text-foreground truncate">{t.subject_name || t.subject || "—"}</div>
+                        <div className="text-[13px] text-muted-foreground">Course</div>
+                      </div>
+                      <span className="shrink-0 rounded-full bg-muted px-3 py-1 text-[13px] font-semibold text-primary">
+                        Hour {t.period_number}
+                      </span>
+                    </div>
+                  ))
+                ) : (
+                  <div className="text-[14px] text-muted-foreground">No classes scheduled for today.</div>
+                )}
+              </div>
+            </Card>
+
+            {/* Performance */}
+            <Card
+              id="section-performance"
+              className="bg-card shadow-card rounded-xl border border-border p-6 transition-all duration-300 ease-out hover:-translate-y-[5px] motion-reduce:hover:translate-y-0 motion-reduce:transition-none"
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h2 className="text-[22px] font-bold text-gradient-primary">Attendance</h2>
+                  <p className="text-[14px] text-muted-foreground mt-1">Academic metrics overview</p>
+                </div>
+                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
+                  <BarChart3 className="w-6 h-6 text-primary" />
+                </div>
+              </div>
+
+              <div className="mt-5 flex items-center justify-center">
+                <ProgressCircle percentage={attendancePercentage} />
+              </div>
+
+              <div className="mt-6 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-[13px] text-muted-foreground">Eligibility</span>
+                  <span
+                    className={cn(
+                      "text-[14px] font-bold",
+                      attendancePercentage !== null && attendancePercentage >= 75 ? "text-success" : "text-warning",
+                    )}
+                  >
+                    {attendancePercentage !== null && attendancePercentage >= 75 ? "Good" : "Needs Attention"}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-[13px] text-muted-foreground">Department</span>
+                  <span className="text-[14px] font-bold text-primary">{classInfo?.department || "—"}</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-[13px] text-muted-foreground">Class</span>
+                  <span className="text-[14px] font-bold text-foreground">{classInfo?.class_name || "—"}</span>
+                </div>
+              </div>
+            </Card>
+
+            {/* Updates */}
+            <Card
+              className="bg-card shadow-card rounded-xl border border-border p-6 transition-all duration-300 ease-out hover:-translate-y-[5px] motion-reduce:hover:translate-y-0 motion-reduce:transition-none"
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h2 className="text-[22px] font-bold text-gradient-primary">Updates</h2>
+                  <p className="text-[14px] text-muted-foreground mt-1">Latest notifications</p>
+                </div>
+                <div className="w-12 h-12 rounded-xl gradient-warning flex items-center justify-center shadow-card">
+                  <Megaphone className="w-6 h-6 text-white" />
+                </div>
+              </div>
+
+              <div className="mt-5">
+                {announcement ? (
+                  <div className="space-y-3">
+                    <div className="pb-3 border-b border-border">
+                      <div className="font-bold text-foreground">{announcement.title || "Announcement"}</div>
+                      <div className="text-[14px] text-muted-foreground mt-1 max-h-[4.5rem] overflow-hidden">{announcement.message}</div>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="w-full"
+                      onClick={() => navigate("/student/announcements")}
+                    >
+                      View all updates
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="text-[14px] text-muted-foreground">No new updates.</div>
+                )}
+              </div>
+            </Card>
+
+            {/* Quick Actions */}
+            <Card
+              id="section-actions"
+              className="md:col-span-2 desktop:col-span-3 bg-card shadow-card rounded-xl border border-border p-6 transition-all duration-300 ease-out hover:-translate-y-[5px] motion-reduce:hover:translate-y-0 motion-reduce:transition-none"
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h2 className="text-[22px] font-bold text-gradient-primary">Quick Actions</h2>
+                  <p className="text-[14px] text-muted-foreground mt-1">Shortcuts to common tasks</p>
+                </div>
+                <div className="w-12 h-12 rounded-xl gradient-purple flex items-center justify-center shadow-card">
+                  <Home className="w-6 h-6 text-white" />
+                </div>
+              </div>
+
+              <div className="mt-5 flex flex-wrap gap-3">
+                <Button
+                  type="button"
+                  className="rounded-lg px-6 py-3 h-auto text-white bg-gradient-to-r from-primary to-brand-primaryLight hover:from-primary/90 hover:to-brand-primaryLight/90 transition-colors duration-300 ease-out"
+                  onClick={() => navigate("/student/attendance")}
+                >
+                  <BookOpen className="w-4 h-4" />
+                  Attendance
+                </Button>
+                <Button
+                  type="button"
+                  className="rounded-lg px-6 py-3 h-auto text-white bg-gradient-to-r from-brand-secondaryBlue to-primary hover:opacity-95 transition-colors duration-300 ease-out"
+                  onClick={() => navigate("/student/results")}
+                >
+                  <BarChart3 className="w-4 h-4" />
+                  Analytics
+                </Button>
+                <Button
+                  type="button"
+                  className="rounded-lg px-6 py-3 h-auto text-white bg-gradient-to-r from-brand-teal to-primary hover:opacity-95 transition-colors duration-300 ease-out"
+                  onClick={() => navigate("/student/announcements")}
+                >
+                  <Megaphone className="w-4 h-4" />
+                  Updates
+                </Button>
+                <Button
+                  type="button"
+                  className="rounded-lg px-6 py-3 h-auto text-white bg-gradient-to-r from-brand-purple1 to-brand-purple2 hover:opacity-95 transition-colors duration-300 ease-out"
+                  onClick={() => navigate("/student/profile")}
+                >
+                  <User2 className="w-4 h-4" />
+                  Profile
+                </Button>
+              </div>
+            </Card>
+          </div>
+        </div>
+      </main>
     </div>
   );
 };

@@ -43,10 +43,10 @@ const PasswordReset = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-background to-muted/30">
+    <div className="min-h-screen flex flex-col bg-background">
       <MobileHeader title="Reset Password" />
       <div className="flex-1 flex items-center justify-center p-4">
-        <Card className="w-full max-w-md shadow-large animate-in fade-in slide-in-from-bottom duration-500 p-8">
+        <Card className="w-full max-w-md shadow-sm p-8">
         <h2 className="text-2xl font-bold mb-4">Reset Password</h2>
         <form onSubmit={handleReset} className="space-y-4">
           <div className="space-y-2">

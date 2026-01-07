@@ -35,10 +35,10 @@ const AdminAnnouncements = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-muted/30">
+    <div className="min-h-screen bg-background">
       <MobileHeader title="Announcements" />
       <main className="container mx-auto px-4 py-8 space-y-6">
-        <Card className="shadow-medium p-6">
+        <Card className="shadow-sm p-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-2xl font-bold">Manage Announcements</h2>
             <Button variant="default" onClick={() => setShowModal(true)}>Announce</Button>

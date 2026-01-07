@@ -57,16 +57,16 @@ const FacultyLogin = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-muted/30 flex flex-col p-0">
+    <div className="min-h-screen bg-background flex flex-col p-0">
       <MobileHeader title="Faculty Login" />
       <div className="flex-1 flex items-center justify-center p-4">
-        <Card className="w-full max-w-md shadow-large animate-in fade-in slide-in-from-bottom duration-500">
+        <Card className="w-full max-w-md shadow-sm">
         <div className="p-8 space-y-6">
           {/* Header */}
           <div className="text-center space-y-4">
             <div className="flex justify-center">
-              <div className="w-20 h-20 gradient-secondary rounded-2xl flex items-center justify-center shadow-medium">
-                <Users className="w-10 h-10 text-white" />
+              <div className="w-20 h-20 bg-primary/10 rounded-2xl flex items-center justify-center shadow-sm">
+                <Users className="w-10 h-10 text-primary" />
               </div>
             </div>
             <div>

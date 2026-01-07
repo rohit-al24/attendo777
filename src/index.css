@@ -8,45 +8,75 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
-    --background: 210 40% 98%;
-    --foreground: 222 47% 11%;
+    /* Academic dashboard light theme (HSL only) */
+    --background: 216 20% 95.1%; /* #f0f2f5 */
+    --foreground: 210 10.8% 14.5%; /* #212529 */
 
-    --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card: 0 0% 100%; /* #ffffff */
+    --card-foreground: 210 10.8% 14.5%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
+    --popover-foreground: 210 10.8% 14.5%;
 
-    --primary: 221 83% 53%;
+    /* Brand blues */
+    --primary: 229.5 83.4% 59.8%; /* #4361ee */
     --primary-foreground: 210 40% 98%;
 
-    --secondary: 187 92% 69%;
-    --secondary-foreground: 222 47% 11%;
+    --primary-light: 212.3 83.9% 61.0%; /* #4895ef */
+    --primary-dark: 258.3 86.3% 34.3%; /* #3a0ca3 */
+    --secondary-blue: 243.3 57.5% 50.2%; /* #3f37c9 */
+    --accent-teal: 194.3 84.5% 62.0%; /* #4cc9f0 */
 
-    --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 47%;
+    --secondary: 210 40% 96.1%; /* #f1f5f9 */
+    --secondary-foreground: 210 10.8% 14.5%;
 
-    --accent: 43 96% 56%;
+    --muted: 210 40% 96.1%; /* #f1f5f9 */
+    --muted-foreground: 208.2 7.3% 45.7%; /* #6c757d */
+
+    --accent: 210 20% 98%;
     --accent-foreground: 222 47% 11%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
-    --ring: 221 83% 53%;
+    --border: 210 15.8% 92.5%; /* #e9ecef */
+    --input: 220 13% 91%;
+    --ring: 229.5 83.4% 59.8%;
 
-    --radius: 0.75rem;
+    --radius: 0.75rem; /* 12px cards */
+
+    /* Status/semantic tokens */
+    --info: 194.3 84.5% 62.0%; /* teal */
+    --success: 142.1 76.2% 36.3%; /* #16a34a */
+    --warning: 32.1 94.6% 43.7%; /* #d97706 */
+
+    /* Gradient endpoints */
+    --success-1: 141.9 69.2% 58.0%; /* #4ade80 */
+    --success-2: 142.1 76.2% 36.3%; /* #16a34a */
+    --warning-1: 37.7 92.1% 50.2%; /* #f59e0b */
+    --warning-2: 32.1 94.6% 43.7%; /* #d97706 */
+    --purple-1: 258.3 89.5% 66.3%; /* #8b5cf6 */
+    --purple-2: 262.1 83.3% 57.8%; /* #7c3aed */
+
+    --status-pending-bg: 48 96% 89%; /* #FEF3C7 */
+    --status-pending-fg: 32 95% 44%;
+    --status-completed-bg: 152 76% 90%; /* #D1FAE5 */
+    --status-completed-fg: 160 84% 39%;
+    --status-progress-bg: 214 100% 97%; /* #EFF6FF */
+    --status-progress-fg: 217.2 91.2% 59.8%;
     
-    /* Custom tokens for Attendo */
-    --gradient-primary: linear-gradient(135deg, hsl(221 83% 53%) 0%, hsl(237 83% 63%) 100%);
-    --gradient-secondary: linear-gradient(135deg, hsl(187 92% 69%) 0%, hsl(197 92% 79%) 100%);
-    --gradient-accent: linear-gradient(135deg, hsl(43 96% 56%) 0%, hsl(33 96% 56%) 100%);
-    --shadow-soft: 0 4px 6px -1px hsl(221 83% 53% / 0.1), 0 2px 4px -2px hsl(221 83% 53% / 0.1);
-    --shadow-medium: 0 10px 15px -3px hsl(221 83% 53% / 0.15), 0 4px 6px -4px hsl(221 83% 53% / 0.15);
-    --shadow-large: 0 20px 25px -5px hsl(221 83% 53% / 0.2), 0 8px 10px -6px hsl(221 83% 53% / 0.2);
-    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    --transition-bounce: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    /* Shadows / motion */
+    --shadow-soft: 0 4px 25px hsl(0 0% 0% / 0.04);
+    --shadow-medium: 0 4px 12px hsl(0 0% 0% / 0.05);
+    --shadow-large: 0 8px 24px hsl(0 0% 0% / 0.06);
+    --transition-smooth: all 0.2s ease;
+    --transition-bounce: all 0.2s ease;
+
+    /* Dashboard gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--primary-light)) 100%);
+    --gradient-success: linear-gradient(135deg, hsl(var(--success-1)) 0%, hsl(var(--success-2)) 100%);
+    --gradient-warning: linear-gradient(135deg, hsl(var(--warning-1)) 0%, hsl(var(--warning-2)) 100%);
+    --gradient-purple: linear-gradient(135deg, hsl(var(--purple-1)) 0%, hsl(var(--purple-2)) 100%);
 
     --sidebar-background: 0 0% 98%;
 
@@ -118,6 +148,7 @@ All colors MUST be HSL.
 
   body {
     @apply bg-background text-foreground;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     font-feature-settings: 'rlig' 1, 'calt' 1;
     /* Prevent horizontal scroll on mobile */
     overflow-x: hidden;
@@ -141,6 +172,25 @@ All colors MUST be HSL.
 @layer utilities {
   .gradient-primary {
     background: var(--gradient-primary);
+  }
+
+  .gradient-success {
+    background: var(--gradient-success);
+  }
+
+  .gradient-warning {
+    background: var(--gradient-warning);
+  }
+
+  .gradient-purple {
+    background: var(--gradient-purple);
+  }
+
+  .text-gradient-primary {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
   
   .gradient-secondary {

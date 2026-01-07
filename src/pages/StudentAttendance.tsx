@@ -98,15 +98,15 @@ const StudentAttendance = () => {
   }, [student, navigate]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-muted/30">
+    <div className="min-h-screen bg-background">
       <MobileHeader title="Attendance" />
       
 
   <main className="container mx-auto px-4 py-8 space-y-6 pb-20">
         {/* Student Info Card */}
-        <Card className="shadow-medium">
+        <Card className="shadow-sm">
           <div className="p-6 space-y-4">
-            <h2 className="text-2xl font-bold flex items-center gap-2">
+            <h2 className="text-xl font-semibold flex items-center gap-2">
               <User className="w-6 h-6 text-primary" />
               Student Information
             </h2>
@@ -128,9 +128,9 @@ const StudentAttendance = () => {
         </Card>
 
         {/* Overall Attendance */}
-        <Card className="shadow-medium">
+        <Card className="shadow-sm">
           <div className="p-6 text-center space-y-4">
-            <h2 className="text-2xl font-bold">Overall Attendance</h2>
+            <h2 className="text-xl font-semibold">Overall Attendance</h2>
             <div className="flex justify-center py-4">
               <CircularProgress 
                 percentage={attendance} 

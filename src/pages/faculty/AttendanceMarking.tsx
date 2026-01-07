@@ -119,22 +119,37 @@ const AttendanceMarking = () => {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case "present": return "text-secondary";
+      case "present": return "text-success";
       case "absent": return "text-destructive";
-      case "leave": return "text-accent";
-      case "onduty": return "text-primary";
+      case "leave": return "text-warning";
+      case "onduty": return "text-info";
       default: return "";
     }
   };
 
+  const getStatusButtonClass = (status: string) => {
+    switch (status) {
+      case "present":
+        return "bg-success text-white hover:bg-success/90";
+      case "absent":
+        return "bg-destructive text-destructive-foreground hover:bg-destructive/90";
+      case "leave":
+        return "bg-warning text-foreground hover:bg-warning/90";
+      case "onduty":
+        return "bg-info text-white hover:bg-info/90";
+      default:
+        return "bg-muted text-muted-foreground hover:bg-muted/80";
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-muted/30">
+    <div className="min-h-screen bg-background">
       <MobileHeader title="Attendance Marking" />
       
 
       <main className="container mx-auto px-4 py-8 space-y-6">
         {/* Class Info */}
-        <Card className="shadow-medium">
+        <Card className="shadow-sm">
           <div className="p-6">
             <div className="grid md:grid-cols-4 gap-4">
               <div>
@@ -158,7 +173,7 @@ const AttendanceMarking = () => {
         </Card>
 
         {/* Attendance Summary */}
-        <Card className="shadow-medium">
+        <Card className="shadow-sm">
           <div className="p-6">
             <div className="grid grid-cols-4 gap-4">
               <div className="text-center">
@@ -182,11 +197,11 @@ const AttendanceMarking = () => {
         </Card>
 
         {/* Student List */}
-        <Card className="shadow-medium">
+        <Card className="shadow-sm">
           <div className="p-6 space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-xl font-bold">Mark Attendance</h2>
-              <Button onClick={handleSaveAttendance} className="gradient-primary">
+              <Button onClick={handleSaveAttendance}>
                 <Save className="w-4 h-4 mr-2" />
                 Save Attendance
               </Button>
@@ -203,7 +218,7 @@ const AttendanceMarking = () => {
                       </div>
                       <div>
                         <Button
-                          className={`font-bold px-4 py-2 rounded shadow ${student.status === 'present' ? 'bg-green-500 text-white' : student.status === 'absent' ? 'bg-red-500 text-white' : student.status === 'leave' ? 'bg-yellow-500 text-white' : student.status === 'onduty' ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-700'}`}
+                          className={`font-semibold px-4 py-2 shadow ${getStatusButtonClass(student.status)}`}
                           onClick={() => setPopupStudentId(student.id)}
                         >
                           {student.status.charAt(0).toUpperCase() + student.status.slice(1)}
@@ -217,10 +232,18 @@ const AttendanceMarking = () => {
                       <div className="w-full max-w-md mx-auto bg-white rounded-t-2xl shadow-lg p-6 animate-slide-up" style={{ minHeight: '50vh' }}>
                         <h3 className="text-xl font-bold mb-6 text-center">Select Attendance Status</h3>
                         <div className="grid grid-cols-1 gap-4 mb-6">
-                          <Button className="bg-green-500 hover:bg-green-600 text-white text-lg py-4 rounded-lg" onClick={() => updateStudentStatus(student.id, "present")}>Present</Button>
-                          <Button className="bg-red-500 hover:bg-red-600 text-white text-lg py-4 rounded-lg" onClick={() => updateStudentStatus(student.id, "absent")}>Absent</Button>
-                          <Button className="bg-yellow-500 hover:bg-yellow-600 text-white text-lg py-4 rounded-lg" onClick={() => updateStudentStatus(student.id, "leave")}>Leave</Button>
-                          <Button className="bg-blue-500 hover:bg-blue-600 text-white text-lg py-4 rounded-lg" onClick={() => updateStudentStatus(student.id, "onduty")}>On Duty</Button>
+                          <Button className="text-lg py-4" onClick={() => updateStudentStatus(student.id, "present")}>
+                            Present
+                          </Button>
+                          <Button className="text-lg py-4 bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={() => updateStudentStatus(student.id, "absent")}>
+                            Absent
+                          </Button>
+                          <Button className="text-lg py-4 bg-warning text-foreground hover:bg-warning/90" onClick={() => updateStudentStatus(student.id, "leave")}>
+                            Leave
+                          </Button>
+                          <Button className="text-lg py-4 bg-info text-white hover:bg-info/90" onClick={() => updateStudentStatus(student.id, "onduty")}>
+                            On Duty
+                          </Button>
                         </div>
                         <Button variant="outline" className="w-full py-3 rounded-lg text-lg" onClick={() => setPopupStudentId(null)}>Cancel</Button>
                       </div>

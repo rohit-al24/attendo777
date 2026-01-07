@@ -455,14 +455,14 @@ if (navigator.share && navigator.canShare && navigator.canShare({ files: [new Fi
   }, [classId]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-muted/30">
+    <div className="min-h-screen bg-background">
       <MobileHeader title="Advisor Report" />
       {/* Minimal status bar/header for Android and browser */}
       {/* ...existing code... */}
       <main className="container mx-auto px-4 py-8 space-y-6">
         <div className="flex items-center justify-between mb-6">
           <h1 className="text-2xl font-bold text-center w-full">Attendance Report</h1>
-          <button className="ml-4 px-4 py-2 bg-blue-600 text-white rounded shadow hover:bg-blue-700 transition" onClick={handleDownloadPDF}>Download PDF</button>
+          <Button className="ml-4" onClick={handleDownloadPDF}>Download PDF</Button>
         </div>
         {loading ? (
           <div className="flex flex-col items-center justify-center py-12">
@@ -470,7 +470,7 @@ if (navigator.share && navigator.canShare && navigator.canShare({ files: [new Fi
             <span className="mt-4 text-lg text-gray-500">Loading attendance report...</span>
           </div>
         ) : (
-          <Card className="shadow-lg overflow-x-auto p-6">
+          <Card className="shadow-sm overflow-x-auto p-6">
             {(Object.entries(studentStats) as [string, StudentStats][]).length === 0 ? (
               <div className="text-center text-muted-foreground py-8">No attendance records found.</div>
             ) : (

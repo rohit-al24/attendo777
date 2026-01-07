@@ -338,7 +338,7 @@ const TimetableManagement = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-muted/30">
+    <div className="min-h-screen bg-background">
       <MobileHeader title="Timetable" />
       
       <main className="container mx-auto px-4 py-8 space-y-6">
@@ -390,12 +390,12 @@ const TimetableManagement = () => {
           </div>
           <div className="flex gap-2">
             {!isEditing ? (
-              <Button onClick={() => setIsEditing(true)} className="gradient-secondary">
+              <Button onClick={() => setIsEditing(true)}>
                 <Edit className="w-4 h-4 mr-2" /> Edit Timetable
               </Button>
             ) : (
               <>
-                <Button onClick={handleSave} className="gradient-primary">
+                <Button onClick={handleSave}>
                   <Save className="w-4 h-4 mr-2" /> Save Changes
                 </Button>
                 <Button variant="outline" onClick={() => setIsEditing(false)}>
@@ -405,7 +405,7 @@ const TimetableManagement = () => {
             )}
           </div>
         </div>
-        <Card className="shadow-medium overflow-x-auto">
+        <Card className="shadow-sm overflow-x-auto">
           <div className="p-6">
             <table className="w-full border-collapse">
               <thead>

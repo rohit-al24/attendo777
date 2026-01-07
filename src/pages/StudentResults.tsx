@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import MobileHeader from "@/components/MobileHeader";
 import StudentTabBar from "@/components/StudentTabBar";
 import { supabase } from "@/integrations/supabase/client";
+import { Card } from "@/components/ui/card";
 
 interface Result {
   id: string;
@@ -84,7 +85,7 @@ const StudentResults = () => {
   if (!result) return <div>No result found for this student.</div>;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-muted/30 flex flex-col">
+    <div className="min-h-screen bg-background flex flex-col">
       <MobileHeader
         title="Results"
         iconText={result.names ? result.names[0] : 'R'}
@@ -98,8 +99,8 @@ const StudentResults = () => {
       />
       {/* Mark Cards List */}
       <div className="max-w-xl mx-auto mt-8 mb-4">
-        <h1 className="text-3xl font-extrabold text-center mb-6 tracking-wide text-sky-700 drop-shadow">Mark Table</h1>
-        <div className="flex flex-col gap-4">
+        <h1 className="text-2xl font-semibold text-center mb-6 tracking-tight text-foreground">Mark Table</h1>
+        <div className="flex flex-col gap-3">
           {[
             { label: 'INTERNAL', value: result.internal },
             { label: 'CIA-1 CQI', value: result.c1_a_cqi },
@@ -120,44 +121,39 @@ const StudentResults = () => {
             let score = parseFloat(item.value || '0');
             let maxScore = 100;
             let percent = !isNaN(score) && maxScore > 0 ? Math.min(100, Math.max(0, (score / maxScore) * 100)) : 0;
-            // Color logic for number and bar, but keep card bg as before
-            let cardBg = 'from-blue-100 via-blue-200 to-cyan-100 border-blue-200';
-            let numberColor = 'text-emerald-700';
-            let barBg = 'from-emerald-500 via-teal-400 to-green-400';
+            // Color logic for number and bar
+            let numberColor = 'text-success';
+            let barBg = 'bg-success';
             if (!isNaN(score)) {
               if (score < 58) {
-                numberColor = 'text-red-600';
-                barBg = 'from-red-400 via-rose-400 to-red-300';
+                numberColor = 'text-destructive';
+                barBg = 'bg-destructive';
               } else if (score === 58) {
-                numberColor = 'text-amber-600';
-                barBg = 'from-orange-400 via-amber-400 to-yellow-300';
+                numberColor = 'text-warning';
+                barBg = 'bg-warning';
               }
             }
             return (
-              <div
+              <Card
                 key={item.label}
-                className={`w-full rounded-2xl shadow-lg px-8 py-5 flex flex-col bg-gradient-to-r ${cardBg} border hover:shadow-xl transition-all duration-200`}
-                style={{ fontFamily: 'Segoe UI, Arial, sans-serif', minWidth: '320px' }}
+                className="w-full shadow-sm"
               >
-                <div className="flex flex-row items-center justify-between w-full">
-                  <span className="text-lg md:text-xl font-semibold text-emerald-900 tracking-wide drop-shadow-sm text-left">
-                    {item.label}
-                  </span>
-                  <span className={`text-2xl md:text-3xl font-bold drop-shadow text-right min-w-[48px] ${numberColor}`}>
-                    {item.value || '--'}
-                  </span>
-                </div>
-                <div className="mt-2 w-full flex flex-row items-center gap-2">
-                  <span className="text-xs text-gray-400 font-semibold w-6 text-left select-none">0</span>
-                  <div className="flex-1 h-3 bg-gray-100 rounded-full overflow-hidden relative">
-                    <div
-                      className={`h-full rounded-full bg-gradient-to-r ${barBg} transition-all duration-500`}
-                      style={{ width: `${percent}%` }}
-                    ></div>
+                <div className="px-6 py-4 space-y-3">
+                  <div className="flex flex-row items-center justify-between w-full">
+                    <span className="text-sm font-medium text-foreground text-left">{item.label}</span>
+                    <span className={`text-xl font-semibold text-right min-w-[48px] ${numberColor}`}>{item.value || '--'}</span>
                   </div>
-                  <span className="text-xs text-gray-400 font-semibold w-8 text-right select-none">{item.value || '--'}</span>
+                  <div className="w-full">
+                    <div className="h-2 bg-muted rounded-full overflow-hidden">
+                      <div className={`h-full rounded-full ${barBg} transition-all duration-300`} style={{ width: `${percent}%` }} />
+                    </div>
+                    <div className="mt-1 flex justify-between text-[11px] text-muted-foreground">
+                      <span>0</span>
+                      <span>{item.value || '--'}</span>
+                    </div>
+                  </div>
                 </div>
-              </div>
+              </Card>
             );
           })}
         </div>

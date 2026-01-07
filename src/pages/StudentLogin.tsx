@@ -8,7 +8,6 @@ import { Label } from "@/components/ui/label";
 import { ArrowLeft, GraduationCap } from "lucide-react";
 import MobileHeader from "@/components/MobileHeader";
 import { toast } from "sonner";
-import attendoLogo from "@/assets/attendo-logo.png";
 
 const StudentLogin = () => {
   const navigate = useNavigate();
@@ -48,16 +47,16 @@ const StudentLogin = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-muted/30 flex flex-col p-0">
+    <div className="min-h-screen bg-background flex flex-col p-0">
       <MobileHeader title="Student Login" />
       <div className="flex-1 flex items-center justify-center p-4">
-      <Card className="w-full max-w-md shadow-large animate-in fade-in slide-in-from-bottom duration-500">
+      <Card className="w-full max-w-md shadow-sm">
         <div className="p-8 space-y-6">
           {/* Header */}
           <div className="text-center space-y-4">
             <div className="flex justify-center">
-              <div className="w-20 h-20 gradient-primary rounded-2xl flex items-center justify-center shadow-medium">
-                <GraduationCap className="w-10 h-10 text-white" />
+              <div className="w-20 h-20 bg-primary/10 rounded-2xl flex items-center justify-center shadow-sm">
+                <GraduationCap className="w-10 h-10 text-primary" />
               </div>
             </div>
             <div>

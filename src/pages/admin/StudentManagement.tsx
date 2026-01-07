@@ -84,7 +84,7 @@ const StudentManagement = () => {
   }, [selectedClass, classList]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-muted/30">
+    <div className="min-h-screen bg-background">
       <MobileHeader title="Student Management" />
 
       <main className="container mx-auto px-4 py-8 space-y-6">
@@ -110,11 +110,11 @@ const StudentManagement = () => {
         </Card>
 
         {/* Class Overview */}
-        <Card className="shadow-medium">
+        <Card className="shadow-sm">
           <div className="p-6 space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-2xl font-bold">{classInfo.name}</h2>
-              <Button className="gradient-primary">
+              <Button>
                 <Download className="w-4 h-4 mr-2" />
                 Download Class Report
               </Button>

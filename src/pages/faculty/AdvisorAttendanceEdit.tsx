@@ -183,7 +183,7 @@ export default function AdvisorAttendanceEdit() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-muted/30">
+    <div className="min-h-screen bg-background">
       <MobileHeader title="Edit Attendance" />
       <Card className="p-6 max-w-3xl mx-auto mt-8">
       <h2 className="text-2xl font-bold mb-4">Edit Previous Attendance</h2>
@@ -195,7 +195,7 @@ export default function AdvisorAttendanceEdit() {
             <div className="text-muted-foreground">No attendance history found.</div>
           )}
           {history.map((h, idx) => (
-            <div key={idx} className="border rounded-lg p-4 bg-gray-50 flex flex-col md:flex-row md:items-center md:justify-between gap-2 shadow-sm">
+            <div key={idx} className="border rounded-lg p-4 bg-muted flex flex-col md:flex-row md:items-center md:justify-between gap-2 shadow-sm">
               <div className="flex flex-wrap gap-4">
                 <div><span className="font-semibold">Faculty:</span> {facultyList.find(f => f.id === h.faculty)?.full_name || h.faculty}</div>
                 <div><span className="font-semibold">Subject:</span> {h.subject}</div>

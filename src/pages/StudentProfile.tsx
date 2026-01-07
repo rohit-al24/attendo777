@@ -100,48 +100,48 @@ const StudentProfile: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-background to-muted/30">
+    <div className="min-h-screen flex flex-col bg-background">
       <MobileHeader title="Profile" />
       <main className="flex-1 flex items-center justify-center p-4 pb-24">
-        <Card className="w-full max-w-md p-8 shadow-large space-y-6">
+        <Card className="w-full max-w-md p-8 shadow-sm space-y-6">
           <h2 className="text-2xl font-bold mb-2">Student Profile</h2>
           {student ? (
             <div className="space-y-4">
               {/* Simple Profile Icon at the top */}
               <div className="flex justify-center mb-2">
                 {((student as any).gender === 'female') ? (
-                  <span className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-pink-100">
-                    <UserRound className="w-10 h-10 text-pink-600" />
+                  <span className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10">
+                    <UserRound className="w-10 h-10 text-primary" />
                   </span>
                 ) : (
-                  <span className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-blue-100">
-                    <User className="w-10 h-10 text-blue-600" />
+                  <span className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10">
+                    <User className="w-10 h-10 text-primary" />
                   </span>
                 )}
               </div>
               {/* Combined Profile Data Box */}
-              <div className="rounded-xl bg-white border border-blue-100 shadow p-6 flex flex-col gap-2">
+              <div className="rounded-xl border bg-card shadow-sm p-6 flex flex-col gap-2">
                 {/* Helper to render a row with label, hyphen, value */}
                 {[
-                  { label: 'Name', value: student.full_name || '-', color: 'text-blue-900' },
-                  { label: 'Status', value: (student as any).status || '-', color: 'text-green-700' },
-                  { label: 'Admission Number', value: (student as any).admission_no || '-', color: 'text-indigo-900' },
-                  { label: 'Admission Year', value: (student as any).admission_year || '-', color: 'text-cyan-900' },
-                  { label: 'Roll Number', value: student.roll_number || '-', color: 'text-cyan-900' },
-                  { label: 'Degree', value: (student as any).degree || '-', color: 'text-green-900' },
-                  { label: 'Department', value: (student as any).department || '-', color: 'text-green-900' },
-                  { label: 'Semester', value: (student as any).semester || '-', color: 'text-purple-900' },
-                  { label: 'Section', value: (student as any).section || '-', color: 'text-pink-900' },
-                  { label: 'Course Name', value: (student as any).course_name || '-', color: 'text-orange-900' },
-                  { label: 'College', value: (student as any).college || '-', color: 'text-teal-900' },
-                  { label: 'Curriculum', value: (student as any).curriculum || '-', color: 'text-yellow-900' },
-                  { label: 'Mail ID', value: (student as any).mail_id || '-', color: 'text-purple-900' },
-                  { label: 'Department Roll Number', value: (student as any).dep_number || '-', color: 'text-yellow-900' },
-                  { label: 'Blood Group', value: (student as any).blood_group || '-', color: 'text-red-700' },
+                  { label: 'Name', value: student.full_name || '-', color: 'text-foreground' },
+                  { label: 'Status', value: (student as any).status || '-', color: 'text-foreground' },
+                  { label: 'Admission Number', value: (student as any).admission_no || '-', color: 'text-foreground' },
+                  { label: 'Admission Year', value: (student as any).admission_year || '-', color: 'text-foreground' },
+                  { label: 'Roll Number', value: student.roll_number || '-', color: 'text-foreground' },
+                  { label: 'Degree', value: (student as any).degree || '-', color: 'text-foreground' },
+                  { label: 'Department', value: (student as any).department || '-', color: 'text-foreground' },
+                  { label: 'Semester', value: (student as any).semester || '-', color: 'text-foreground' },
+                  { label: 'Section', value: (student as any).section || '-', color: 'text-foreground' },
+                  { label: 'Course Name', value: (student as any).course_name || '-', color: 'text-foreground' },
+                  { label: 'College', value: (student as any).college || '-', color: 'text-foreground' },
+                  { label: 'Curriculum', value: (student as any).curriculum || '-', color: 'text-foreground' },
+                  { label: 'Mail ID', value: (student as any).mail_id || '-', color: 'text-foreground' },
+                  { label: 'Department Roll Number', value: (student as any).dep_number || '-', color: 'text-foreground' },
+                  { label: 'Blood Group', value: (student as any).blood_group || '-', color: 'text-foreground' },
                 ].map((row, idx) => (
                   <div key={idx} className="flex items-center py-1">
-                    <span className="text-xs text-slate-500 flex-1 text-left">{row.label}</span>
-                    <span className="text-slate-400 mx-2">-</span>
+                    <span className="text-xs text-muted-foreground flex-1 text-left">{row.label}</span>
+                    <span className="text-muted-foreground mx-2">-</span>
                     <span className={`font-semibold flex-1 text-right ${row.color}`}>{row.value}</span>
                   </div>
                 ))}

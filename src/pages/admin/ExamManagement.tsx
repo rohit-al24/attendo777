@@ -43,11 +43,11 @@ const ExamManagement = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-muted/30">
+    <div className="min-h-screen bg-background">
       <MobileHeader title="Exam Management" />
 
       <main className="container mx-auto px-4 py-6 space-y-6">
-        <Card className="p-6 shadow-medium">
+        <Card className="p-6 shadow-sm">
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
               <Label>Exam Name</Label>

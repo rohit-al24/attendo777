@@ -156,11 +156,11 @@ const PublishResults = () => {
 	};
 
 		return (
-			<div className="min-h-screen bg-gradient-to-br from-background to-muted/30">
+			<div className="min-h-screen bg-background">
 				<MobileHeader title="Publish Results" />
 			
 			<main className="container mx-auto px-4 py-6 space-y-6">
-							<Card className="p-6 shadow-medium space-y-4">
+						<Card className="p-6 shadow-sm space-y-4">
 								{/* Exams list as clickable buttons/cards */}
 								<div>
 									<Label>Exams</Label>
